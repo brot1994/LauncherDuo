@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'id.bram.launcherduo'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'id.bram.launcherduo'
+        minSdk 30
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
