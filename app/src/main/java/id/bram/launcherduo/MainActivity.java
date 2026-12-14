@@ -152,7 +152,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                         startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_IMAGE);
                     } catch (Exception e2) {
                         fileCallback = null;
-                        toast("Galeri tidak bisa dibuka");
+                        toast(tr("Galeri tidak bisa dibuka", "Could not open the gallery"));
                         return false;
                     }
                 }
@@ -199,6 +199,11 @@ public class MainActivity extends Activity implements SensorEventListener {
         });
     }
 
+    static String tr(String id, String en) {
+        String l = Locale.getDefault().getLanguage();
+        return "in".equals(l) || "id".equals(l) ? id : en;
+    }
+
     private void toast(String t) {
         ui.post(() -> Toast.makeText(this, t, Toast.LENGTH_SHORT).show());
     }
@@ -207,7 +212,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
-            toast("Tidak ada aplikasi untuk membuka tautan");
+            toast(tr("Tidak ada aplikasi untuk membuka tautan", "No app can open this link"));
         }
     }
 
@@ -257,7 +262,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                     defaultsJson = d.toString();
                     if (pageReady) js("window.onAppsReady&&onAppsReady()");
                 } catch (Exception e) {
-                    toast("Gagal membaca daftar aplikasi");
+                    toast(tr("Gagal membaca daftar aplikasi", "Could not read the app list"));
                 }
             }
         }).start();
@@ -322,7 +327,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Exception e) {
-            toast("Tidak bisa dibuka di HP ini");
+            toast(tr("Tidak bisa dibuka di HP ini", "Cannot be opened on this phone"));
         }
     }
 
@@ -380,8 +385,8 @@ public class MainActivity extends Activity implements SensorEventListener {
                     if (!all && en <= now) continue;
                     JSONObject o = new JSONObject();
                     String t = cur.getString(0);
-                    o.put("t", t == null || t.isEmpty() ? "(Tanpa judul)" : t);
-                    o.put("s", all ? "Sepanjang hari" : f.format(new java.util.Date(be)));
+                    o.put("t", t == null || t.isEmpty() ? tr("(Tanpa judul)", "(No title)") : t);
+                    o.put("s", all ? tr("Sepanjang hari", "All day") : f.format(new java.util.Date(be)));
                     o.put("e", all ? "" : f.format(new java.util.Date(en)));
                     String loc = cur.getString(3);
                     o.put("l", loc == null ? "" : loc);
@@ -437,7 +442,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             } catch (Exception e) {
                 host.deleteAppWidgetId(id);
                 pendingWidget = -1;
-                toast("Widget tidak bisa ditambahkan");
+                toast(tr("Widget tidak bisa ditambahkan", "Widget could not be added"));
             }
         }
     }
@@ -580,6 +585,11 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
 
         @JavascriptInterface
+        public String lang() {
+            return Locale.getDefault().toLanguageTag();
+        }
+
+        @JavascriptInterface
         public String getApps() {
             return appsJson;
         }
@@ -603,7 +613,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                             Math.max(1, Math.round(w * density)), Math.max(1, Math.round(h * density))).toBundle();
                     startActivity(it, opts);
                 } catch (Exception e) {
-                    toast("Tidak bisa membuka aplikasi");
+                    toast(tr("Tidak bisa membuka aplikasi", "Could not open the app"));
                 }
             });
         }
@@ -802,7 +812,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         String k = requestCode == PERM_CAL ? "cal" : "kontak";
         if (!ok && permissions.length > 0 && !shouldShowRequestPermissionRationale(permissions[0])) {
-            toast("Izinkan lewat Info Aplikasi > Izin");
+            toast(tr("Izinkan lewat Info Aplikasi > Izin", "Allow it in App info > Permissions"));
             startSafe(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
         }
         js("window.onPerm&&onPerm('" + k + "'," + ok + ")");
