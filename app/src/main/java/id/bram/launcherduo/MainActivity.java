@@ -39,6 +39,8 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -67,6 +69,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private volatile String appsJson = "[]";
     private volatile String defaultsJson = "{}";
     private final Object loadLock = new Object();
+    private ValueCallback<Uri[]> fileCallback;
+    private static final int PICK_IMAGE = 77;
 
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override
@@ -104,6 +108,28 @@ public class MainActivity extends Activity implements SensorEventListener {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 openExternal(request.getUrl());
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent pick = Build.VERSION.SDK_INT >= 33
+                        ? new Intent(MediaStore.ACTION_PICK_IMAGES)
+                        : new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                try {
+                    startActivityForResult(pick, PICK_IMAGE);
+                } catch (Exception e) {
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_IMAGE);
+                    } catch (Exception e2) {
+                        fileCallback = null;
+                        toast("Galeri tidak bisa dibuka");
+                        return false;
+                    }
+                }
                 return true;
             }
         });
@@ -364,6 +390,17 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface
         public boolean hasHinge() {
             return hinge != null;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_IMAGE && fileCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
         }
     }
 
