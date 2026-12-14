@@ -1,6 +1,26 @@
 package id.bram.launcherduo;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
+import android.appwidget.AppWidgetHost;
+import android.appwidget.AppWidgetHostView;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
+import android.content.ContentUris;
+import android.database.Cursor;
+import android.graphics.Outline;
+import android.provider.CalendarContract;
+import android.provider.ContactsContract;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
+import android.view.ViewOutlineProvider;
+import android.widget.FrameLayout;
+import java.lang.ref.WeakReference;
+import java.text.SimpleDateFormat;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import android.app.ActivityOptions;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -71,6 +91,12 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final Object loadLock = new Object();
     private ValueCallback<Uri[]> fileCallback;
     private static final int PICK_IMAGE = 77;
+    private static final int REQ_BIND = 78, REQ_CONF = 79, PERM_CAL = 5, PERM_CON = 6, HOST_ID = 1024;
+    private FrameLayout root;
+    private AppWidgetManager awm;
+    private Host host;
+    private final Map<Integer, LHost> wviews = new HashMap<>();
+    private int pendingWidget = -1;
 
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override
@@ -133,7 +159,12 @@ public class MainActivity extends Activity implements SensorEventListener {
                 return true;
             }
         });
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        awm = AppWidgetManager.getInstance(this);
+        host = new Host(this, HOST_ID);
+        BadgeService.activity = new WeakReference<>(this);
 
         web.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -295,10 +326,256 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
     }
 
+    void pushBadges(String json) {
+        if (pageReady) js("window.onBadges&&onBadges(" + json + ")");
+    }
+
+    private Intent settingsIntent(String k) {
+        switch (k == null ? "" : k) {
+            case "wifi": return new Intent(Settings.ACTION_WIFI_SETTINGS);
+            case "bt": return new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+            case "tampilan": return new Intent(Settings.ACTION_DISPLAY_SETTINGS);
+            case "suara": return new Intent(Settings.ACTION_SOUND_SETTINGS);
+            case "baterai": return new Intent(Intent.ACTION_POWER_USAGE_SUMMARY);
+            case "notif": return new Intent("android.settings.ALL_APPS_NOTIFICATION_SETTINGS");
+            case "aplikasi": return new Intent(Settings.ACTION_APPLICATION_SETTINGS);
+            case "penyimpanan": return new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS);
+            case "lokasi": return new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            case "keamanan": return new Intent(Settings.ACTION_SECURITY_SETTINGS);
+            case "tanggal": return new Intent(Settings.ACTION_DATE_SETTINGS);
+            case "bahasa": return new Intent(Settings.ACTION_LOCALE_SETTINGS);
+            case "data": return new Intent(Settings.ACTION_DATA_USAGE_SETTINGS);
+            case "pesawat": return new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS);
+            case "hotspot": return new Intent(Settings.ACTION_WIRELESS_SETTINGS);
+            case "nfc": return new Intent(Settings.ACTION_NFC_SETTINGS);
+            case "akun": return new Intent(Settings.ACTION_SYNC_SETTINGS);
+            case "aksesibilitas": return new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            case "tentang": return new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS);
+            case "beranda": return new Intent(Settings.ACTION_HOME_SETTINGS);
+            default: return new Intent(Settings.ACTION_SETTINGS);
+        }
+    }
+
+    private String calendarJson() {
+        try {
+            if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
+                return "{\"perm\":false,\"ev\":[]}";
+            long now = System.currentTimeMillis();
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.set(java.util.Calendar.HOUR_OF_DAY, 23);
+            c.set(java.util.Calendar.MINUTE, 59);
+            c.set(java.util.Calendar.SECOND, 59);
+            long end = c.getTimeInMillis();
+            Uri.Builder b = CalendarContract.Instances.CONTENT_URI.buildUpon();
+            ContentUris.appendId(b, now);
+            ContentUris.appendId(b, end);
+            String[] proj = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
+                    CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY};
+            JSONArray ev = new JSONArray();
+            SimpleDateFormat f = new SimpleDateFormat("HH.mm", Locale.getDefault());
+            try (Cursor cur = getContentResolver().query(b.build(), proj, null, null, CalendarContract.Instances.BEGIN + " ASC")) {
+                while (cur != null && cur.moveToNext() && ev.length() < 5) {
+                    long be = cur.getLong(1), en = cur.getLong(2);
+                    boolean all = cur.getInt(4) == 1;
+                    if (!all && en <= now) continue;
+                    JSONObject o = new JSONObject();
+                    String t = cur.getString(0);
+                    o.put("t", t == null || t.isEmpty() ? "(Tanpa judul)" : t);
+                    o.put("s", all ? "Sepanjang hari" : f.format(new java.util.Date(be)));
+                    o.put("e", all ? "" : f.format(new java.util.Date(en)));
+                    String loc = cur.getString(3);
+                    o.put("l", loc == null ? "" : loc);
+                    ev.put(o);
+                }
+            }
+            return "{\"perm\":true,\"ev\":" + ev + "}";
+        } catch (Exception e) {
+            return "{\"perm\":true,\"ev\":[]}";
+        }
+    }
+
+    private String contactsJson(String q) {
+        try {
+            if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+                return "{\"perm\":false,\"list\":[]}";
+            JSONArray a = new JSONArray();
+            if (q == null || q.trim().isEmpty()) return "{\"perm\":true,\"list\":[]}";
+            Uri u = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(q.trim()));
+            String[] proj = {ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID, ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY};
+            Set<Long> seen = new HashSet<>();
+            try (Cursor c = getContentResolver().query(u, proj, null, null, null)) {
+                while (c != null && c.moveToNext() && a.length() < 5) {
+                    long cid = c.getLong(2);
+                    if (!seen.add(cid)) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("n", c.getString(0));
+                    o.put("num", c.getString(1));
+                    o.put("uri", ContactsContract.Contacts.getLookupUri(cid, c.getString(3)).toString());
+                    a.put(o);
+                }
+            }
+            return "{\"perm\":true,\"list\":" + a + "}";
+        } catch (Exception e) {
+            return "{\"perm\":true,\"list\":[]}";
+        }
+    }
+
+    private void beginAddWidget(String flat) {
+        ComponentName cn = ComponentName.unflattenFromString(flat);
+        if (cn == null) return;
+        int id = host.allocateAppWidgetId();
+        pendingWidget = id;
+        if (awm.bindAppWidgetIdIfAllowed(id, cn)) {
+            configureWidget(id);
+        } else {
+            Intent i = new Intent(AppWidgetManager.ACTION_APPWIDGET_BIND);
+            i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+            i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, cn);
+            try {
+                startActivityForResult(i, REQ_BIND);
+            } catch (Exception e) {
+                host.deleteAppWidgetId(id);
+                pendingWidget = -1;
+                toast("Widget tidak bisa ditambahkan");
+            }
+        }
+    }
+
+    private void configureWidget(int id) {
+        AppWidgetProviderInfo info = awm.getAppWidgetInfo(id);
+        if (info == null) {
+            host.deleteAppWidgetId(id);
+            return;
+        }
+        if (info.configure != null) {
+            try {
+                host.startAppWidgetConfigureActivityForResult(this, id, 0, REQ_CONF, null);
+                return;
+            } catch (Exception ignored) {
+            }
+        }
+        finishWidget(id);
+    }
+
+    private void finishWidget(int id) {
+        pendingWidget = -1;
+        AppWidgetProviderInfo info = awm.getAppWidgetInfo(id);
+        if (info == null) return;
+        String label = info.loadLabel(getPackageManager());
+        float wdp = info.minWidth / density, hdp = info.minHeight / density;
+        String size = hdp >= 170 ? "l" : wdp >= 170 ? "m" : "s";
+        js("window.onWidgetAdded&&onWidgetAdded(" + id + "," + JSONObject.quote(label) + ",'" + size + "'," + JSONObject.quote(info.provider.getPackageName()) + ")");
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyWidgetLayout(String json) {
+        try {
+            JSONArray a = new JSONArray(json);
+            Set<Integer> seen = new HashSet<>();
+            for (int k = 0; k < a.length(); k++) {
+                JSONObject o = a.getJSONObject(k);
+                int id = o.getInt("id");
+                boolean v = o.getBoolean("v");
+                seen.add(id);
+                LHost hv = wviews.get(id);
+                if (hv == null) {
+                    if (!v) continue;
+                    AppWidgetProviderInfo info = awm.getAppWidgetInfo(id);
+                    if (info == null) continue;
+                    hv = (LHost) host.createView(this, id, info);
+                    root.addView(hv, new FrameLayout.LayoutParams(1, 1));
+                    wviews.put(id, hv);
+                }
+                if (!v) {
+                    hv.setVisibility(View.GONE);
+                    continue;
+                }
+                double wd = o.getDouble("w"), hd = o.getDouble("h");
+                int w = (int) Math.round(wd * density), h = (int) Math.round(hd * density);
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) hv.getLayoutParams();
+                if (lp == null || lp.width != w || lp.height != h) {
+                    hv.setLayoutParams(new FrameLayout.LayoutParams(w, h));
+                    hv.updateAppWidgetSize(null, (int) wd, (int) hd, (int) wd, (int) hd);
+                }
+                hv.setTranslationX((float) (o.getDouble("x") * density));
+                hv.setTranslationY((float) (o.getDouble("y") * density));
+                hv.setVisibility(View.VISIBLE);
+            }
+            for (Map.Entry<Integer, LHost> e : wviews.entrySet()) {
+                if (!seen.contains(e.getKey())) e.getValue().setVisibility(View.GONE);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    class Host extends AppWidgetHost {
+        Host(Context c, int id) {
+            super(c, id);
+        }
+
+        @Override
+        protected AppWidgetHostView onCreateView(Context c, int id, AppWidgetProviderInfo info) {
+            return new LHost(c);
+        }
+    }
+
+    class LHost extends AppWidgetHostView {
+        private float sx, sy;
+        private boolean fired;
+        private final int slop;
+        private final Runnable longPress = () -> {
+            fired = true;
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            js("window.onWidgetLong&&onWidgetLong(" + getAppWidgetId() + ")");
+        };
+
+        LHost(Context c) {
+            super(c);
+            slop = ViewConfiguration.get(c).getScaledTouchSlop();
+            setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View v, Outline o) {
+                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), 22 * density);
+                }
+            });
+            setClipToOutline(true);
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    fired = false;
+                    sx = e.getX();
+                    sy = e.getY();
+                    postDelayed(longPress, 500);
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (Math.hypot(e.getX() - sx, e.getY() - sy) > slop) removeCallbacks(longPress);
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    removeCallbacks(longPress);
+                    break;
+                default:
+                    break;
+            }
+            return fired;
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (fired) return true;
+            return super.onTouchEvent(e);
+        }
+    }
+
     public class Bridge {
         @JavascriptInterface
         public void ready() {
             pageReady = true;
+            pushBadges(BadgeService.json);
             if (!"[]".equals(appsJson)) js("window.onAppsReady&&onAppsReady()");
         }
 
@@ -352,13 +629,112 @@ public class MainActivity extends Activity implements SensorEventListener {
                         case "kalender": i = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR); break;
                         case "baterai": i = new Intent(Intent.ACTION_POWER_USAGE_SUMMARY); break;
                         case "home": i = new Intent(Settings.ACTION_HOME_SETTINGS); break;
+                        case "set": i = settingsIntent(q); break;
+                        case "kontak": i = new Intent(Intent.ACTION_VIEW, Uri.parse(q)); break;
+                        case "notifakses": i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); break;
                         case "web": i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + URLEncoder.encode(q == null ? "" : q, "UTF-8"))); break;
                         default: break;
                     }
                 } catch (Exception ignored) {
                 }
-                if (i != null) startSafe(i);
+                if (i != null) {
+                    if ("set".equals(action)) {
+                        try {
+                            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        } catch (Exception e) {
+                            startSafe(new Intent(Settings.ACTION_SETTINGS));
+                        }
+                    } else {
+                        startSafe(i);
+                    }
+                }
             });
+        }
+
+        @JavascriptInterface
+        public String calendar() {
+            return calendarJson();
+        }
+
+        @JavascriptInterface
+        public String contacts(String q) {
+            return contactsJson(q);
+        }
+
+        @JavascriptInterface
+        public void requestPerm(String k) {
+            ui.post(() -> {
+                boolean cal = "cal".equals(k);
+                requestPermissions(new String[]{cal ? Manifest.permission.READ_CALENDAR : Manifest.permission.READ_CONTACTS}, cal ? PERM_CAL : PERM_CON);
+            });
+        }
+
+        @JavascriptInterface
+        public boolean badgeAccess() {
+            try {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                return nm.isNotificationListenerAccessGranted(new ComponentName(MainActivity.this, BadgeService.class));
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String widgetProviders() {
+            JSONArray a = new JSONArray();
+            try {
+                PackageManager pm = getPackageManager();
+                for (AppWidgetProviderInfo info : awm.getInstalledProviders()) {
+                    JSONObject o = new JSONObject();
+                    String pkg = info.provider.getPackageName();
+                    o.put("p", info.provider.flattenToString());
+                    o.put("pkg", pkg);
+                    o.put("n", info.loadLabel(pm));
+                    String app = pkg;
+                    try {
+                        app = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+                    } catch (Exception ignored) {
+                    }
+                    o.put("app", app);
+                    o.put("w", Math.round(info.minWidth / density));
+                    o.put("h", Math.round(info.minHeight / density));
+                    a.put(o);
+                }
+            } catch (Exception ignored) {
+            }
+            return a.toString();
+        }
+
+        @JavascriptInterface
+        public String widgetIds() {
+            JSONArray a = new JSONArray();
+            try {
+                for (int id : host.getAppWidgetIds()) a.put(id);
+            } catch (Exception ignored) {
+            }
+            return a.toString();
+        }
+
+        @JavascriptInterface
+        public void addWidget(String flat) {
+            ui.post(() -> beginAddWidget(flat));
+        }
+
+        @JavascriptInterface
+        public void deleteWidget(int id) {
+            ui.post(() -> {
+                LHost v = wviews.remove(id);
+                if (v != null) root.removeView(v);
+                try {
+                    host.deleteAppWidgetId(id);
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void layoutWidgets(String json) {
+            ui.post(() -> applyWidgetLayout(json));
         }
 
         @JavascriptInterface
@@ -396,11 +772,57 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_BIND) {
+            if (resultCode == RESULT_OK && pendingWidget != -1) configureWidget(pendingWidget);
+            else if (pendingWidget != -1) {
+                host.deleteAppWidgetId(pendingWidget);
+                pendingWidget = -1;
+            }
+            return;
+        }
+        if (requestCode == REQ_CONF) {
+            if (resultCode == RESULT_OK && pendingWidget != -1) finishWidget(pendingWidget);
+            else if (pendingWidget != -1) {
+                host.deleteAppWidgetId(pendingWidget);
+                pendingWidget = -1;
+            }
+            return;
+        }
         if (requestCode == PICK_IMAGE && fileCallback != null) {
             Uri[] result = null;
             if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
             fileCallback.onReceiveValue(result);
             fileCallback = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        String k = requestCode == PERM_CAL ? "cal" : "kontak";
+        if (!ok && permissions.length > 0 && !shouldShowRequestPermissionRationale(permissions[0])) {
+            toast("Izinkan lewat Info Aplikasi > Izin");
+            startSafe(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        }
+        js("window.onPerm&&onPerm('" + k + "'," + ok + ")");
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        try {
+            host.startListening();
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        try {
+            host.stopListening();
+        } catch (Exception ignored) {
         }
     }
 

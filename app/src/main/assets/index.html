@@ -109,6 +109,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fi .mi{width:100%;height:auto;aspect-ratio:1;border-radius:24%;box-shadow:none}
 .fi .mi svg{width:70%;height:70%}
 .wg{padding:4px 8px 16px}
+.bd{position:absolute;top:0;left:calc(50% + var(--ic)/2 - 13px);min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12px/21px Inter,system-ui,sans-serif;text-align:center;z-index:2}
+.dock .bd{top:-4px}
+.wk .ev{margin-top:auto;font-size:12px;line-height:1.3;min-width:0}.wk .ev b{display:block;font-weight:600;color:var(--wink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk .ev small{display:block}
+.wk.M{flex-direction:row;gap:14px}.wk.M .dt{display:flex;flex-direction:column;flex:none}.wk.M .evl{flex:1;display:grid;gap:8px;align-content:start;min-width:0;padding-top:2px}
+.wk .evl i{font-style:normal;display:block;border-left:3px solid #ff3b30;padding-left:8px;min-width:0}.wk .evl b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk .evl small{font-size:11.5px}
+.wa{align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--sub);font-size:13px}
+.st .ha{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.st .ha .ic{--ic:34px}.st .ha span{flex:1;font-size:14.5px}
+.wl{display:grid;gap:2px}.wl button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--wink);padding:8px 2px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}.wl .ic{--ic:38px}.wl small{display:block;color:var(--sub);font-size:12px}
+.srow small{display:block;opacity:.75;font-size:12.5px}
 .im{overflow:hidden;background:#fff!important;padding:0}.im img{width:100%;height:100%;display:block;pointer-events:none}
 .wsa b{font-size:14px}.wsa .sg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:auto}
 .wsa button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--wink);overflow:hidden}
@@ -220,7 +229,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fov input{background:rgba(255,255,255,.18);border-radius:14px;padding:6px 10px}
 .fp{width:min(92%,calc(var(--fc)*96px + 44px));background:var(--glass);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:38px;padding:24px 16px;display:grid;grid-template-columns:repeat(var(--fc),minmax(0,1fr));gap:20px 0;transform:scale(.6);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .fov.on .fp{transform:none}
-.fp .it{cursor:pointer}
+.fp .it{cursor:pointer;touch-action:none}
 .ctx{background:rgba(0,0,0,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .lift{position:absolute;transform:scale(1.08);transition:transform .2s}
 .lift>span{display:none}
@@ -302,6 +311,8 @@ min:[0,'<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>'],
 pen:[0,'<path d="M4 20l4-1 11-11-3-3L5 16z"/>'],
 inf2:[0,'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'],
 trash:[0,'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>'],
+eye:[0,'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>'],
+sz:[0,'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 14l4-4M14 14v-4h-4"/>'],
 web:[0,'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/>']
 };
 const g=k=>SV(GL[k][1],GL[k][0]);
@@ -317,7 +328,7 @@ const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus',
 let WX=null,wxAt=0,BAT={l:0,c:false};
 try{WX=JSON.parse(localStorage.getItem('duo-wx'));wxAt=WX?WX.at:0}catch(e){}
 const wmo=c=>c===0?['sun','Cerah']:c<=2?['sc','Cerah berawan']:c===3?['cld','Berawan']:c<=48?['cld','Berkabut']:c<=67||(c>=80&&c<=82)?['rn','Hujan']:c<=77?['cld','Salju']:['rn','Badai petir'];
-function wHTML(t,s){
+function wHTML(t,s,it){
  const d=new Date();
  if(t==='cuaca'&&APK){const S2=s==='s'?'S':'';if(!WX)return `<div class="w wc ${S2}"><div class="r1"><div><span class="city">${esc(st.city||'Cuaca')}</span><big>--°</big></div><div class="cnd">${g('cld')}<span>Memuat…</span></div></div></div>`;
   const [gl,ds]=wmo(WX.code);return `<div class="w wc ${S2}"><div class="r1"><div><span class="city">${esc(WX.city)}</span><big>${WX.t}°</big></div><div class="cnd">${g(gl)}<span>${ds}</span><small>T:${WX.hi}° R:${WX.lo}°</small></div></div><div class="hr">${WX.hours.map((h,i)=>`<i><small>${i?h.h:'Skrg'}</small>${g(wmo(h.c)[0])}<b>${h.t}°</b></i>`).join('')}</div></div>`}
@@ -325,7 +336,11 @@ function wHTML(t,s){
  if(t==='saran'){const ids=sugg(4);return `<div class="w wsa"><b>Saran Aplikasi</b><div class="sg2">${ids.map(id=>`<button data-a="${id}">${icon(id)}<span>${esc(APPS[id].n)}</span></button>`).join('')}</div></div>`}
  if(t==='cuaca'){const h=d.getHours(),k=['sc','cld','cld','rn','rn','cld'],v=[31,30,29,28,27,27];
   return `<div class="w wc ${s==='s'?'S':''}"><div class="r1"><div><span class="city">Karawang</span><big>31°</big></div><div class="cnd">${g('sc')}<span>Berawan</span><small>T:33° R:24°</small></div></div><div class="hr">${k.map((x,i)=>`<i><small>${i?String((h+i)%24).padStart(2,'0'):'Skrg'}</small>${g(x)}<b>${v[i]}°</b></i>`).join('')}</div></div>`}
- if(t==='kalender')return `<div class="w wk"><span class="d">${HARI[d.getDay()]}</span><big>${d.getDate()}</big><small>${BULAN[d.getMonth()]} ${d.getFullYear()}</small></div>`;
+ if(t==='kalender'){const dt=`<span class="d">${HARI[d.getDay()]}</span><big>${d.getDate()}</big>`,e0=CAL.ev[0];
+  const none=!CAL.perm?'Ketuk untuk menampilkan jadwal':'Tidak ada acara lagi hari ini';
+  if(s==='m')return `<div class="w wk M"><div class="dt">${dt}<small style="margin-top:auto">${BULAN[d.getMonth()]}</small></div><div class="evl">${CAL.ev.length?CAL.ev.slice(0,3).map(e=>`<i><b>${esc(e.t)}</b><small>${esc(e.s)}${e.e?' – '+esc(e.e):''}${e.l?' · '+esc(e.l):''}</small></i>`).join(''):`<small>${none}</small>`}</div></div>`;
+  return `<div class="w wk">${dt}<div class="ev">${e0?`<b>${esc(e0.t)}</b><small>${esc(e0.s)}${e0.e?' – '+esc(e0.e):''}</small>`:`<small>${none}</small>`}</div></div>`}
+ if(t==='aw')return `<div class="w wa" data-aw="${it?it.wid:''}">${it&&it.p&&APPS[it.p]?icon(it.p):''}<span>${esc(it&&it.n||'Widget')}</span></div>`;
  if(t==='jam'){let tk='';for(let i=0;i<60;i++){const L=i%5?3:7;tk+=`<line x1="50" y1="5" x2="50" y2="${5+L}" stroke="currentColor" stroke-width="${i%5?.8:2}" opacity="${i%5?.45:1}" transform="rotate(${i*6} 50 50)"/>`}
   return `<div class="w wj"><svg viewBox="0 0 100 100">${tk}<text x="50" y="27" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">12</text><text x="79" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">3</text><text x="50" y="82" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">6</text><text x="21" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">9</text><line class="hh" x1="50" y1="50" x2="50" y2="30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line class="mh" x1="50" y1="50" x2="50" y2="17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line class="sh" x1="50" y1="58" x2="50" y2="14" stroke="#ff9500" stroke-width="1.3"/><circle cx="50" cy="50" r="2.6" fill="#ff9500"/></svg></div>`}
  if(t==='baterai')return `<div class="w wb">${[['HP',78,'#34c759'],['Earbuds',60,'#34c759'],['Jam',45,'#34c759'],['Pena',18,'#ff3b30']].map(([n,p,c])=>`<i><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--line)" stroke-width="4.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${(p/100*119.4).toFixed(1)} 200" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="var(--wink)">${p}</text></svg>${n}</i>`).join('')}</div>`;
@@ -334,13 +349,19 @@ function wHTML(t,s){
  return '';
 }
 const WAPP={cuaca:'cuaca',kalender:'kalender',jam:'jam',baterai:'pengaturan',foto:'galeri',pengingat:'pengingat',saran:''};
-function sugg(n){const r=(st.recent||[]).filter(id=>APPS[id]);if(r.length<n)for(const a of Object.values(APPS).sort((x,y)=>x.n.localeCompare(y.n))){if(r.length>=n)break;if(!r.includes(a.id))r.push(a.id)}return r.slice(0,n)}
+const hid=id=>!!(st&&st.hidden&&st.hidden.includes(id));
+const VA=()=>Object.values(APPS).filter(a=>!hid(a.id));
+let BADGE=APK?{}:{pesan:3,email:12,telepon:1};
+const bcount=id=>{const k=APK?id.split('/')[0]:id;return BADGE[k]||0};
+const bHTML=n=>n?`<b class="bd">${n>99?'99+':n}</b>`:'';
+let CAL=APK?{perm:true,ev:[]}:{perm:true,ev:[{t:'Rapat mingguan',s:'13.30',e:'14.30',l:'Ruang rapat 1'},{t:'Telepon pemasok',s:'16.00',e:'16.30',l:''}]};
+function sugg(n){const r=(st.recent||[]).filter(id=>APPS[id]&&!hid(id));if(r.length<n)for(const a of VA().sort((x,y)=>x.n.localeCompare(y.n))){if(r.length>=n)break;if(!r.includes(a.id))r.push(a.id)}return r.slice(0,n)}
 function wTap(t,el){
  if(!APK){if(WAPP[t])openApp(WAPP[t],el);return}
- if(t==='jam')Android.openAction('alarm','');else if(t==='kalender')Android.openAction('kalender','');else if(t==='baterai')Android.openAction('baterai','');
+ if(t==='jam')Android.openAction('alarm','');else if(t==='kalender'){if(!CAL.perm)Android.requestPerm('cal');else Android.openAction('kalender','')}else if(t==='baterai')Android.openAction('baterai','');
  else if(t==='cuaca'){const w=Object.values(APPS).find(a=>/cuaca|weather/i.test(a.n));if(w)openApp(w.id,el);else Android.openAction('web','cuaca '+(st.city||''))}
 }
-const WOPT=APK?[['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender'],['jam','s','Jam'],['baterai','s','Baterai'],['saran','m','Saran Aplikasi']]:[['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender'],['jam','s','Jam'],['saran','m','Saran Aplikasi'],['pengingat','m','Pengingat'],['baterai','m','Baterai'],['foto','m','Foto']];
+const WOPT=APK?[['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender kecil'],['kalender','m','Kalender sedang'],['jam','s','Jam'],['baterai','s','Baterai'],['saran','m','Saran Aplikasi']]:[['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender kecil'],['kalender','m','Kalender sedang'],['jam','s','Jam'],['saran','m','Saran Aplikasi'],['pengingat','m','Pengingat'],['baterai','m','Baterai'],['foto','m','Foto']];
 
 /* state */
 let uid=0;const U=o=>(o.u='u'+(++uid),o);
@@ -368,6 +389,8 @@ function reconcile(){
  st.recent=(st.recent||[]).filter(has);const known=new Set(st.known||[]);
  const nw=Object.keys(APPS).filter(id=>!known.has(id));if(nw.length){if(!st.pages.length)st.pages.push([]);const last=st.pages[st.pages.length-1];nw.forEach(id=>last.push(A(id)))}
  st.known=Object.keys(APPS);
+ if(APK){let ids=[];try{ids=JSON.parse(Android.widgetIds())}catch(e){ids=null}
+  if(ids)for(const l of lists())for(let i=l.length-1;i>=0;i--){const it=l[i];if(it.k==='w'&&it.t==='aw'&&!ids.includes(it.wid))l.splice(i,1)}}
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 let edit=false,press=null,drag=null,S=1,full=false;
@@ -383,16 +406,16 @@ function find(u){for(const l of lists()){const i=l.findIndex(x=>x.u===u);if(i>-1
 /* render */
 function itemHTML(it){
  const ds=drag&&drag.u===it.u?' ds':'';
- if(it.k==='a'){const a=APPS[it.id];if(!a)return '';return `<div class="it ap${ds}" data-u="${it.u}">${icon(it.id)}<span>${esc(a.n)}</span><b class="x">−</b></div>`}
- if(it.k==='f')return `<div class="it fo${ds}" data-u="${it.u}"><div class="ic fi">${it.apps.slice(0,9).map(id=>icon(id,'mi')).join('')}</div><span>${esc(it.name)}</span><b class="x">−</b></div>`;
- return `<div class="it wg${ds}" data-u="${it.u}" style="grid-column:span ${it.s==='s'?2:4};grid-row:span ${it.s==='l'?4:2}">${wHTML(it.t,it.s)}<b class="x">−</b></div>`;
+ if(it.k==='a'){const a=APPS[it.id];if(!a)return '';return `<div class="it ap${ds}" data-u="${it.u}">${icon(it.id)}${bHTML(bcount(it.id))}<span>${esc(a.n)}</span><b class="x">−</b></div>`}
+ if(it.k==='f')return `<div class="it fo${ds}" data-u="${it.u}"><div class="ic fi">${it.apps.slice(0,9).map(id=>icon(id,'mi')).join('')}</div>${bHTML(it.apps.reduce((n,id)=>n+bcount(id),0))}<span>${esc(it.name)}</span><b class="x">−</b></div>`;
+ return `<div class="it wg${ds}" data-u="${it.u}" style="grid-column:span ${it.s==='s'?2:4};grid-row:span ${it.s==='l'?4:2}">${wHTML(it.t,it.s,it)}<b class="x">−</b></div>`;
 }
 const sfHTML=t=>`<button class="sf" data-spot="1">${g('srch')}${t}</button>`;
 function todayHTML(){return `<div class="pg today" data-l="0">${sfHTML('Cari')}${(APK?[['cuaca','m'],['saran','m'],['baterai','m']]:[['cuaca','m'],['saran','m'],['pengingat','m'],['baterai','m'],['foto','m']]).map(([t,s])=>`<div data-w="${t}">${wHTML(t,s)}</div>`).join('')}</div>`}
 function catIds(c){
  if(c==='sar')return sugg(8);
- if(c==='baru')return APK?Object.values(APPS).sort((a,b)=>b.t-a.t).slice(0,8).map(a=>a.id):['sketsa','game','terjemah','dompet'];
- return Object.values(APPS).filter(a=>a.c===c).sort((a,b)=>a.n.localeCompare(b.n)).map(a=>a.id);
+ if(c==='baru')return APK?VA().sort((a,b)=>b.t-a.t).slice(0,8).map(a=>a.id):['sketsa','game','terjemah','dompet'];
+ return VA().filter(a=>a.c===c).sort((a,b)=>a.n.localeCompare(b.n)).map(a=>a.id);
 }
 function libHTML(){
  const groups=['sar','baru','sos','pro','uti','hib','game','kre','inf','kes','lain'].map(c=>[c,catIds(c)]).filter(x=>x[1].length);
@@ -405,7 +428,7 @@ function render(){
  const fill=dev.classList.contains('inner')&&(1+st.pages.length)%2?'<div class="pg fill"></div>':'';
  pagesEl.innerHTML=todayHTML()+st.pages.map((p,i)=>`<div class="pg hm" data-p="${i}" data-l="${i+1}">${p.map(itemHTML).join('')}</div>`).join('')+fill+libHTML();
  dockEl.innerHTML=st.dock.map(itemHTML).join('');
- pagesEl.scrollLeft=sl;dots();tick();
+ pagesEl.scrollLeft=sl;dots();tick();rw();
 }
 const isIn=()=>dev.classList.contains('inner');
 function cur(){const sl=pagesEl.scrollLeft;let best=0,bd=1e9;for(const p of pagesEl.children){if(!p.dataset.l)continue;const d=Math.abs(p.offsetLeft-sl);if(d<bd){bd=d;best=+p.dataset.l}}return best}
@@ -413,7 +436,11 @@ function dots(){const c=cur(),vis=isIn()?[c,c+1]:[c];$('dots').innerHTML=st.page
 function goPage(l,sm=true){l=Math.max(0,Math.min(st.pages.length+1,l));const el=pagesEl.querySelector(`.pg[data-l="${l}"]`);if(!el)return;const cw=pagesEl.clientWidth||1;let left=el.offsetLeft;if(isIn())left=Math.floor(left/cw+.01)*cw;pagesEl.scrollTo({left,behavior:sm?'smooth':'auto'})}
 function stepPage(d){const cw=pagesEl.clientWidth;pagesEl.scrollTo({left:Math.round(pagesEl.scrollLeft/cw+d)*cw,behavior:'smooth'})}
 const keepPage=()=>{const c=cur();lastPage=isIn()&&c===0?1:c};
-let scT;pagesEl.addEventListener('scroll',()=>{dots();$('pill').classList.add('sc');clearTimeout(scT);scT=setTimeout(()=>$('pill').classList.remove('sc'),700)},{passive:true});
+let rwR=0;function rw(){if(APK){cancelAnimationFrame(rwR);rwR=requestAnimationFrame(doRW)}}
+function doRW(){const hide=edit||!!drag||spot.classList.contains('on')||fov.classList.contains('on')||ctx.classList.contains('on')||sheet.classList.contains('on')||dev.classList.contains('moving')||!!fxRaf;
+ const out=[...pagesEl.querySelectorAll('[data-aw]')].map(el=>{const r=el.getBoundingClientRect();return {id:+el.dataset.aw,x:r.left,y:r.top,w:r.width,h:r.height,v:!hide&&r.right>2&&r.left<innerWidth-2&&r.width>0}}).filter(o=>o.id);
+ try{Android.layoutWidgets(JSON.stringify(out))}catch(e){}}
+let scT;pagesEl.addEventListener('scroll',()=>{rw();dots();$('pill').classList.add('sc');clearTimeout(scT);scT=setTimeout(()=>$('pill').classList.remove('sc'),700)},{passive:true});
 
 /* clock */
 function tick(){const d=new Date();$('tm').textContent=String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0');
@@ -427,7 +454,7 @@ const sw=()=>scr.clientWidth,shh=()=>scr.clientHeight;
 let toT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>e.classList.remove('on'),1600)}
 function enterEdit(){if(edit)return;edit=true;dev.classList.add('edit');closeCtx();render()}
 function exitEdit(){if(!edit)return;edit=false;dev.classList.remove('edit');const c=cur();render();goPage(Math.min(c,st.pages.length),false);save()}
-function removeU(u){const [l,i]=find(u);if(l){l.splice(i,1);render();save()}}
+function removeU(u){const [l,i]=find(u);if(l){const it=l[i];if(APK&&it.k==='w'&&it.t==='aw'&&it.wid)Android.deleteWidget(it.wid);l.splice(i,1);render();save()}}
 
 /* open app */
 let appFrom=null;
@@ -453,11 +480,21 @@ $('hb').addEventListener('click',closeApp);
 /* spotlight */
 const spot=$('spot');
 function openSpot(){spot.innerHTML=`<div class="sq"><label>${g('srch')}<input id="q" type="search" placeholder="Cari" autocomplete="off" aria-label="Cari aplikasi"></label><button id="qx">Batal</button></div><div id="qr"></div>`;spot.classList.add('on');spotRes('');const q=$('q');q.addEventListener('input',()=>spotRes(q.value));$('qx').addEventListener('click',closeSpot);setTimeout(()=>q.focus(),60)}
+const SETS=[['wifi','Wi-Fi','internet jaringan wifi'],['bt','Bluetooth','earbuds headset bluetooth'],['tampilan','Tampilan & kecerahan','layar display kecerahan brightness mode gelap'],['suara','Suara & getaran','nada dering volume getar ringtone'],['baterai','Baterai','battery hemat daya'],['notif','Notifikasi','notification pemberitahuan'],['aplikasi','Aplikasi','apps izin'],['penyimpanan','Penyimpanan','storage memori'],['lokasi','Lokasi','gps location'],['keamanan','Keamanan & privasi','sidik jari kunci layar password security'],['tanggal','Tanggal & waktu','jam date time zona'],['bahasa','Bahasa & keyboard','language papan ketik'],['data','Penggunaan data','kuota seluler data'],['pesawat','Mode pesawat','airplane flight'],['hotspot','Hotspot & koneksi','tethering jaringan seluler'],['nfc','NFC & pembayaran','nfc'],['akun','Akun & sinkronisasi','account google sync'],['aksesibilitas','Aksesibilitas','accessibility'],['tentang','Tentang ponsel','about info versi'],['beranda','Aplikasi beranda','launcher home default'],['semua','Semua pengaturan','settings pengaturan']];
+function setsHTML(q){const r=SETS.filter(([k,n,kw])=>(n+' '+kw).toLowerCase().includes(q)).slice(0,4);if(!r.length)return '';
+ return `<p class="sh">Pengaturan</p><div style="display:grid;gap:8px;margin:12px 0 16px">${r.map(([k,n])=>`<button class="srow" data-act="set" data-q="${k}">${g('gear')}${n}</button>`).join('')}</div>`}
+const SAMPLE_KONTAK=[['Andi','0812-1111-2222'],['Budi Santoso','0813-3333-4444'],['Citra','0857-5555-6666'],['Dedi Bengkel','0821-7777-8888']];
+function contactsHTML(q){let r=[],perm=true;
+ if(APK){try{const j=JSON.parse(Android.contacts(q));perm=j.perm;r=j.list.map(c=>[c.n,c.num,c.uri])}catch(e){}}
+ else r=SAMPLE_KONTAK.filter(c=>c[0].toLowerCase().includes(q)).map(c=>[c[0],c[1],'']);
+ if(!perm)return `<p class="sh">Kontak</p><div style="margin:12px 0 16px"><button class="srow" data-act="permkontak">${g('per')}<span>Izinkan akses kontak<small>Supaya kontak ikut muncul di pencarian</small></span></button></div>`;
+ if(!r.length)return '';
+ return `<p class="sh">Kontak</p><div style="display:grid;gap:8px;margin:12px 0 16px">${r.slice(0,5).map(([n,num,uri])=>`<button class="srow" data-act="kontak" data-q="${esc(uri)}">${g('per')}<span>${esc(n)}<small>${esc(num||'')}</small></span></button>`).join('')}</div>`}
 function closeSpot(){spot.classList.remove('on');const q=$('q');if(q)q.blur()}
 function spotRes(q){q=q.trim().toLowerCase();const n=isIn()?8:4;
- const res=q?Object.values(APPS).filter(a=>a.n.toLowerCase().includes(q)||CATS[a.c].toLowerCase().includes(q)).slice(0,n*2):sugg(n).map(id=>APPS[id]);
- $('qr').innerHTML=`<p class="sh">${q?'Aplikasi':'Saran Aplikasi'}</p><div class="sg" style="margin:12px 0 16px">${res.length?res.map(a=>`<button class="it" data-a="${a.id}">${icon(a.id)}<span>${esc(a.n)}</span></button>`).join(''):'<span style="grid-column:1/-1;text-align:center;opacity:.8;font-size:14px">Tidak ada aplikasi</span>'}</div>${q?`<button class="srow" data-act="web" data-q="${esc(q)}">${g('web')}Cari di web: “${esc(q)}”</button>`:`<p class="sh">Pintasan</p><div style="display:grid;gap:8px;margin-top:12px"><button class="srow" data-act="wifi">${g('gear')}Pengaturan Wi-Fi</button><button class="srow" data-act="alarm">${g('clk')}Setel alarm</button></div>`}`}
-spot.addEventListener('click',e=>{const sa=e.target.closest('[data-act]');if(sa){closeSpot();if(APK)Android.openAction(sa.dataset.act,sa.dataset.q||'');else openApp({wifi:'pengaturan',alarm:'jam',web:'browser'}[sa.dataset.act],null);return}
+ const res=q?VA().filter(a=>a.n.toLowerCase().includes(q)||CATS[a.c].toLowerCase().includes(q)).slice(0,n*2):sugg(n).map(id=>APPS[id]);
+ $('qr').innerHTML=`<p class="sh">${q?'Aplikasi':'Saran Aplikasi'}</p><div class="sg" style="margin:12px 0 16px">${res.length?res.map(a=>`<button class="it" data-a="${a.id}">${icon(a.id)}<span>${esc(a.n)}</span></button>`).join(''):'<span style="grid-column:1/-1;text-align:center;opacity:.8;font-size:14px">Tidak ada aplikasi</span>'}</div>${q?`${contactsHTML(q)}${setsHTML(q)}<button class="srow" data-act="web" data-q="${esc(q)}">${g('web')}Cari di web: “${esc(q)}”</button>`:`<p class="sh">Pintasan</p><div style="display:grid;gap:8px;margin-top:12px"><button class="srow" data-act="wifi">${g('gear')}Pengaturan Wi-Fi</button><button class="srow" data-act="alarm">${g('clk')}Setel alarm</button></div>`}`}
+spot.addEventListener('click',e=>{const sa=e.target.closest('[data-act]');if(sa){const a=sa.dataset.act;if(a==='permkontak'){if(APK)Android.requestPerm('kontak');return}closeSpot();if(APK)Android.openAction(a,sa.dataset.q||'');else if(a==='kontak'||a==='set')toast('Di HP akan membuka '+(a==='set'?'pengaturan':'kontak'));else openApp({wifi:'pengaturan',alarm:'jam',web:'browser'}[a],null);return}
  const b=e.target.closest('[data-a]');if(b){closeSpot();openApp(b.dataset.a,b.querySelector('.ic'))}else if(e.target===spot||e.target.id==='qr')closeSpot()});
 $('pill').addEventListener('click',()=>{if(!edit)openSpot()});
 
@@ -467,11 +504,26 @@ function openFolder(u,cat){
  let name,ids;if(cat){name=CATS[cat];ids=catIds(cat)}else{const [l,i]=find(u);const f=l[i];name=f.name;ids=f.apps}
  fopen={u,cat};const ed=edit&&!cat;
  fov.classList.toggle('edit',ed);
- fov.innerHTML=`<div class="ft">${ed?`<input id="fname" value="${esc(name)}" aria-label="Nama folder">`:`<h3>${esc(name)}</h3>`}</div><div class="fp">${ids.map(id=>`<div class="it ap" data-a="${id}">${icon(id)}<span>${esc(APPS[id].n)}</span>${ed?'<b class="x">−</b>':''}</div>`).join('')}</div>`;
+ fov.innerHTML=`<div class="ft">${ed?`<input id="fname" value="${esc(name)}" aria-label="Nama folder">`:`<h3>${esc(name)}</h3>`}</div><div class="fp">${ids.map(id=>`<div class="it ap" data-a="${id}">${icon(id)}${bHTML(bcount(id))}<span>${esc(APPS[id].n)}</span>${ed?'<b class="x">−</b>':''}</div>`).join('')}</div>`;
  requestAnimationFrame(()=>fov.classList.add('on'));
 }
 function closeFolder(){if(!fopen)return;const n=$('fname');if(n&&fopen.u){const [l,i]=find(fopen.u);if(l&&n.value.trim())l[i].name=n.value.trim().slice(0,30)}fov.classList.remove('on');fopen=null;render();save()}
+let fpress=null;
+fov.addEventListener('pointerdown',e=>{const it=e.target.closest('.fp .it');if(!it||e.target.closest('.x')||!fopen||!fopen.u)return;
+ fpress={x:e.clientX,y:e.clientY,id:it.dataset.a,lp:false,t:setTimeout(()=>{if(fpress){fpress.lp=true;if(APK)Android.haptic();it.style.transform='scale(1.12)'}},420)}});
+fov.addEventListener('pointermove',e=>{if(!fpress||drag)return;const d=Math.hypot(e.clientX-fpress.x,e.clientY-fpress.y);
+ if(d>10&&!fpress.lp&&!edit){clearTimeout(fpress.t);fpress=null;return}
+ if(d>10&&(fpress.lp||edit)){clearTimeout(fpress.t);const id=fpress.id;fpress=null;pullOut(id,e)}});
+fov.addEventListener('pointerup',()=>{if(fpress){clearTimeout(fpress.t);if(fpress.lp)fpress.skip=true;else fpress=null}});
+function pullOut(id,e){
+ const [l,i]=find(fopen.u);if(!l)return;const f=l[i];f.apps=f.apps.filter(x=>x!==id);if(f.apps.length===1)l[i]=A(f.apps[0]);else if(!f.apps.length)l.splice(i,1);
+ const pi=Math.max(0,Math.min(st.pages.length-1,(cur()||1)-1)),na=A(id);st.pages[pi].push(na);
+ fov.classList.remove('on');fopen=null;if(!edit){edit=true;dev.classList.add('edit')}render();
+ const el=scr.querySelector(`.pages [data-u="${na.u}"]`);if(!el)return;
+ press={it:el,x:e.clientX,y:e.clientY,moved:true,lp:true};startDrag(e);
+ const r=rel(el.getBoundingClientRect()),p=rel({left:e.clientX,top:e.clientY,width:0,height:0});drag.ox=r.w/2;drag.oy=r.h/3;moveDrag(e)}
 fov.addEventListener('click',e=>{
+ if(fpress&&fpress.skip){fpress=null;e.target.closest('.it')&&(e.target.closest('.it').style.transform='');return}
  const x=e.target.closest('.x'),it=e.target.closest('.it');
  if(x&&fopen.u){const [l,i]=find(fopen.u);const f=l[i];f.apps=f.apps.filter(id=>id!==it.dataset.a);if(f.apps.length===1)l[i]=A(f.apps[0]);if(f.apps.length<2){closeFolder();return}openFolder(fopen.u);return}
  if(it&&!edit){const id=it.dataset.a,ic=it.querySelector('.ic');openApp(id,ic);setTimeout(()=>{fov.classList.remove('on');fopen=null},320);return}
@@ -483,20 +535,30 @@ const ctx=$('ctx');
 function showCtx(el){
  const u=el.dataset.u,[l,i]=find(u),it=l[i],r=rel(el.getBoundingClientRect());
  const lift=el.cloneNode(true);lift.classList.add('lift');lift.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px`;
- const opts=it.k==='f'?[['ren','Ganti Nama Folder','pen'],['edit','Edit Layar Utama','edit'],['rm','Hapus Folder','min',1]]:APK&&it.k==='a'?[['edit','Edit Layar Utama','edit'],['info','Info Aplikasi','inf2'],['rm','Hapus dari Layar Utama','min'],['uninst','Hapus Aplikasi','trash',1]]:[['edit','Edit Layar Utama','edit'],['rm','Hapus dari Layar Utama','min',1]];
+ const opts=it.k==='f'?[['ren','Ganti Nama Folder','pen'],['edit','Edit Layar Utama','edit'],['rm','Hapus Folder','min',1]]:it.k==='w'?[['edit','Edit Layar Utama','edit'],...['s','m','l'].filter(z=>z!==it.s).map(z=>['sz-'+z,'Ukuran '+{s:'kecil',m:'sedang',l:'besar'}[z],'sz']),['rm','Hapus Widget','min',1]]:APK?[['edit','Edit Layar Utama','edit'],['info','Info Aplikasi','inf2'],['rm','Hapus dari Layar Utama','min'],['hide','Sembunyikan Aplikasi','eye'],['uninst','Hapus Aplikasi','trash',1]]:[['edit','Edit Layar Utama','edit'],['rm','Hapus dari Layar Utama','min'],['hide','Sembunyikan Aplikasi','eye',1]];
  const mh=opts.length*46,below=r.y+r.h+mh+20<shh();
  const left=Math.max(12,Math.min(r.x,sw()-248));
  ctx.innerHTML=`<div class="cm" style="left:${left}px;top:${below?r.y+r.h+10:r.y-mh-10}px">${opts.map(([k,t,ic,red])=>`<button data-k="${k}" class="${red?'rd':''}">${t}${g(ic)}</button>`).join('')}</div>`;
  ctx.prepend(lift);ctx.dataset.u=u;ctx.classList.add('on');
 }
 function closeCtx(){ctx.classList.remove('on')}
+function stripApp(id){for(const l of lists())for(let i=l.length-1;i>=0;i--){const it=l[i];if(it.k==='a'&&it.id===id)l.splice(i,1);else if(it.k==='f'){it.apps=it.apps.filter(x=>x!==id);if(!it.apps.length)l.splice(i,1);else if(it.apps.length===1)l[i]=A(it.apps[0])}}}
+function hideApp(id){st.hidden=[...new Set([...(st.hidden||[]),id])];stripApp(id);st.recent=(st.recent||[]).filter(x=>x!==id);render();save();toast((APPS[id]?APPS[id].n:'Aplikasi')+' disembunyikan')}
+function unhideApp(id){st.hidden=(st.hidden||[]).filter(x=>x!==id);if(!st.pages.length)st.pages.push([]);st.pages[st.pages.length-1].push(A(id));render();save()}
 ctx.addEventListener('click',e=>{const b=e.target.closest('button');const u=ctx.dataset.u;closeCtx();if(!b)return;
- if(b.dataset.k==='edit')enterEdit();if(b.dataset.k==='rm'){removeU(u);toast('Dihapus dari Layar Utama')}if(b.dataset.k==='ren'){enterEdit();openFolder(u)}
+ if(b.dataset.k==='edit')enterEdit();
+ {const [l,i]=find(u);const it=l&&l[i];if(it&&b.dataset.k==='hide'&&it.k==='a')hideApp(it.id);if(it&&b.dataset.k.startsWith('sz-')){it.s=b.dataset.k.slice(3);render();save()}}if(b.dataset.k==='rm'){const [l,i]=find(u);const w=l&&l[i]&&l[i].k==='w';removeU(u);toast(w?'Widget dihapus':'Dihapus dari Layar Utama')}if(b.dataset.k==='ren'){enterEdit();openFolder(u)}
  if(APK&&(b.dataset.k==='info'||b.dataset.k==='uninst')){const [l,i]=find(u);const it=l&&l[i];if(it&&it.k==='a'){const pkg=it.id.split('/')[0];if(b.dataset.k==='info')Android.appInfo(pkg);else Android.uninstall(pkg)}}});
 
 /* widget sheet */
 const sheet=$('sheet');
-$('addW').addEventListener('click',()=>{$('sp').innerHTML=`<div class="gr"></div><h4>Tambah widget</h4><p>Ketuk widget untuk menaruhnya di halaman ini.</p><div class="wo">${WOPT.map(([t,s,n],i)=>`<button data-i="${i}"><div class="bx ${s}">${wHTML(t,s)}</div>${n}</button>`).join('')}</div>`;tick();sheet.classList.add('on')});
+$('addW').addEventListener('click',()=>{$('sp').innerHTML=`<div class="gr"></div><h4>Tambah widget</h4><p>Ketuk widget untuk menaruhnya di halaman ini.</p>${APK?`<div class="st"><div class="row" style="margin-bottom:14px"><button data-set="awlist">Widget dari aplikasi lain…</button></div></div>`:''}<div class="wo">${WOPT.map(([t,s,n],i)=>`<button data-i="${i}"><div class="bx ${s}">${wHTML(t,s)}</div>${n}</button>`).join('')}</div>`;tick();sheet.classList.add('on')});
+function awListHTML(){let L=[];try{L=JSON.parse(Android.widgetProviders())}catch(e){}
+ const pkgId=p=>Object.keys(APPS).find(id=>id.startsWith(p+'/'));L.sort((a,b)=>(a.app+a.n).localeCompare(b.app+b.n));
+ return `<div class="gr"></div><div class="st"><h4>Widget aplikasi lain</h4><p>Pilih widget. Kalau Android meminta izin, pilih Izinkan.</p><div class="wl">${L.map(w=>{const id=pkgId(w.pkg);return `<button data-set="awadd" data-v="${esc(w.p)}">${id?icon(id):'<div class="ic"></div>'}<span>${esc(w.n)}<small>${esc(w.app)} · ${w.w}×${w.h} dp</small></span></button>`}).join('')||'<p>Tidak ada widget yang ditemukan.</p>'}</div></div>`}
+window.onWidgetAdded=(wid,label,size,pkg)=>{const p=Math.max(0,Math.min(st.pages.length-1,(cur()||1)-1));const w=W('aw',size||'m');w.wid=wid;w.n=label;w.p=pkgIdOf(pkg);st.pages[p].unshift(w);sheet.classList.remove('on');render();save();toast(label+' ditambahkan')};
+const pkgIdOf=p=>Object.keys(APPS).find(id=>id.startsWith(p+'/'))||'';
+window.onWidgetLong=wid=>{if(drag)return;const it=lists().flat().find(x=>x.k==='w'&&x.t==='aw'&&x.wid===wid);if(!it)return;const el=scr.querySelector(`.pages [data-u="${it.u}"]`);if(edit)return;if(el)showCtx(el)};
 sheet.addEventListener('change',e=>{const f=e.target;if(f.id==='wpfile'&&f.files&&f.files[0])pickWp(f.dataset.which||'cover',f.files[0])});
 sheet.addEventListener('click',e=>{const sb=e.target.closest('[data-set]');if(sb){doSet(sb.dataset.set,sb.dataset.v);return}if(e.target.closest('.st')&&!e.target.closest('[data-i]'))return;
  const b=e.target.closest('[data-i]');if(b){const [t,s,n]=WOPT[b.dataset.i];const p=Math.max(0,Math.min(st.pages.length-1,(cur()||1)-1));st.pages[p].unshift(W(t,s));render();save();toast(n+' ditambahkan')}if(b||e.target===sheet)sheet.classList.remove('on')});
@@ -509,11 +571,17 @@ function settingsHTML(){const on=(k,v)=>st[k]===v?'on':'';return `<div class="gr
 <h5>Tema</h5><div class="row"><button data-set="theme" data-v="auto" class="${on('theme','auto')}">Ikut HP</button><button data-set="theme" data-v="light" class="${on('theme','light')}">Terang</button><button data-set="theme" data-v="dark" class="${on('theme','dark')}">Gelap</button></div>
 ${APK?`<h5>Kota untuk widget cuaca</h5><div class="row"><input id="city" value="${esc(st.city||'')}" aria-label="Kota"><button data-set="city">Simpan</button></div>
 <h5>Launcher utama</h5><div class="row"><button data-set="home">Jadikan launcher utama</button></div>`:''}
+${APK?`<h5>Titik notifikasi di ikon</h5><div class="row"><button data-set="badge">${Android.badgeAccess()?'Aktif — buka pengaturan akses':'Aktifkan akses notifikasi'}</button></div>`:''}
+${(st.hidden||[]).filter(id=>APPS[id]).length?`<h5>Aplikasi tersembunyi</h5>${st.hidden.filter(id=>APPS[id]).map(id=>`<div class="ha">${icon(id)}<span>${esc(APPS[id].n)}</span><div class="row"><button data-set="unhide" data-v="${esc(id)}">Tampilkan</button></div></div>`).join('')}`:''}
 <h5>Tata letak</h5><div class="row"><button data-set="reset">Reset tata letak</button></div></div>`}
 $('atur').addEventListener('click',()=>{$('sp').innerHTML=settingsHTML();sheet.classList.add('on')});
 async function doSet(k,v){
  if(k==='anim'||k==='theme'){st[k]=v;applyTheme();D.querySelectorAll('#segA button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===st.anim));save();$('sp').innerHTML=settingsHTML();return}
  if(k==='home'){Android.openAction('home','');return}
+ if(k==='badge'){Android.openAction('notifakses','');return}
+ if(k==='awlist'){$('sp').innerHTML=awListHTML();return}
+ if(k==='awadd'){Android.addWidget(v);return}
+ if(k==='unhide'){unhideApp(v);$('sp').innerHTML=settingsHTML();toast('Aplikasi ditampilkan lagi');return}
  if(k==='wp'){st.wp=v;save();applyWall();$('sp').innerHTML=settingsHTML();return}
  if(k==='wpf'){const f=$('wpfile');f.dataset.which=v;f.value='';f.click();return}
  if(k==='wpx'){WPI.inner=null;try{localStorage.removeItem('duo-wp-inner')}catch(e){}applyWall();$('sp').innerHTML=settingsHTML();return}
@@ -533,6 +601,7 @@ async function loadWx(){
   if(!drag&&!edit)render();
  }catch(e){}
 }
+function loadCal(){if(!APK)return false;const o=JSON.stringify(CAL);try{CAL=JSON.parse(Android.calendar())}catch(e){}return JSON.stringify(CAL)!==o}
 function battery(){if(!APK)return false;const o=JSON.stringify(BAT);try{BAT=JSON.parse(Android.battery())}catch(e){}return JSON.stringify(BAT)!==o}
 
 /* home pointer logic */
@@ -542,7 +611,7 @@ scr.addEventListener('pointerdown',e=>{
  const it=e.target.closest('.it');
  press={sl0:pagesEl.scrollLeft,tgt:e.target,hm:!!e.target.closest('.hm'),x:e.clientX,y:e.clientY,it,moved:false,lp:false,x2:!!e.target.closest('.x'),mouse:e.pointerType==='mouse'};
  if(press.x2)return;
- press.t1=setTimeout(()=>{if(!press)return;press.lp=true;if(APK)Android.haptic();if(edit)return;if(it&&!it.classList.contains('wg'))showCtx(it);else enterEdit()},450);
+ press.t1=setTimeout(()=>{if(!press)return;press.lp=true;if(APK)Android.haptic();if(edit)return;if(it)showCtx(it);else enterEdit()},450);
  press.t2=setTimeout(()=>{if(press&&!edit&&!press.moved){closeCtx();enterEdit()}},1300);
 });
 const clr=()=>{if(press){clearTimeout(press.t1);clearTimeout(press.t2)}};
@@ -684,7 +753,7 @@ function fit(){
  dev.style.setProperty('--s',S);wrap.style.width=W*S+'px';wrap.style.height=H*S+'px';place();
 }
 let fxStart=0,fxDir=1,fxRaf=0,hk=0,hAt=0;
-function setFx(k){const P=dev.style,keys=['--ub','--uo','--ux','--us','--wb','--vo','--vb','--co'];
+function setFx(k){rw();const P=dev.style,keys=['--ub','--uo','--ux','--us','--wb','--vo','--vb','--co'];
  if(k<=.002||st.anim==='0'){keys.forEach(x=>P.removeProperty(x));return}
  P.setProperty('--ub',(k*22).toFixed(1)+'px');P.setProperty('--uo',(1-k).toFixed(3));P.setProperty('--ux',(fxDir*k*14).toFixed(2)+'%');P.setProperty('--us',(1-.05*k).toFixed(3));
  P.setProperty('--wb',(k*16).toFixed(1)+'px');P.setProperty('--vo',(k*.8).toFixed(3));P.setProperty('--vb',(k*24).toFixed(1)+'px');P.setProperty('--co',(k*.5).toFixed(3))}
@@ -692,7 +761,7 @@ function fxLoop(){fxRaf=0;const now=performance.now();
  const tk=fxStart?Math.max(0,1-(now-fxStart)/650):0;if(!tk)fxStart=0;
  const idle=now-hAt,hd=hk*Math.max(0,Math.min(1,1-(idle-350)/350));
  setFx(Math.max(tk*tk*(3-2*tk),hd));if(tk>0||hd>0)fxRaf=requestAnimationFrame(fxLoop)}
-function kick(){if(!fxRaf)fxRaf=requestAnimationFrame(fxLoop)}
+function kick(){rw();if(!fxRaf)fxRaf=requestAnimationFrame(fxLoop)}
 function playFull(m){showMode(m);fxDir=m==='inner'?1:-1;if(st.anim==='0')return;fxStart=performance.now();kick()}
 window.onHinge=a=>{if(!full||!st)return;hk=isIn()?Math.max(0,Math.min(1,(150-a)/90)):Math.max(0,Math.min(1,(a-8)/50));fxDir=isIn()?1:-1;hAt=performance.now();kick()};
 const ro=new ResizeObserver(()=>{if(!st)return;const c=cur();fit();if(!dev.classList.contains('moving'))goPage(c,false)});ro.observe(stage);
@@ -703,7 +772,7 @@ $('full').addEventListener('click',()=>{setFull(true);try{D.documentElement.requ
 $('sb').addEventListener('dblclick',()=>{if(full){setFull(false);try{if(D.fullscreenElement)D.exitFullscreen()}catch(e){}}});
 D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement&&full)setFull(false)});
 addEventListener('resize',()=>{if(full&&st){fit();dots()}});
-function resetLayout(){const m=st.mode,t=st.theme,an=st.anim,c=[st.city,st.lat,st.lon];st=APK?defAPK():DEF();st.mode=m;st.theme=t;st.anim=an;if(APK){st.city=c[0];st.lat=c[1];st.lon=c[2]}edit=false;dev.classList.remove('edit');render();goPage(1,false);save();toast('Tata letak direset')}
+function resetLayout(){if(APK)lists().flat().forEach(it=>{if(it.k==='w'&&it.t==='aw'&&it.wid)Android.deleteWidget(it.wid)});const m=st.mode,t=st.theme,an=st.anim,c=[st.city,st.lat,st.lon];st=APK?defAPK():DEF();st.mode=m;st.theme=t;st.anim=an;if(APK){st.city=c[0];st.lat=c[1];st.lon=c[2]}edit=false;dev.classList.remove('edit');render();goPage(1,false);save();toast('Tata letak direset')}
 $('reset').addEventListener('click',resetLayout);
 D.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if($('appv').classList.contains('on'))closeApp();else if(spot.classList.contains('on'))closeSpot();else if(fopen)closeFolder();else if(ctx.classList.contains('on'))closeCtx();else if(sheet.classList.contains('on'))sheet.classList.remove('on');else if(edit)exitEdit();else if(full)setFull(false)}
@@ -719,14 +788,19 @@ if(APK){
  window.setNight=v=>{NIGHT=!!v;applyTheme()};
  window.onBack=()=>{closeAll()};
  window.goHome=()=>{closeAll();goPage(1)};
- window.onResume=()=>{if(!st)return;battery();if(Date.now()-wxAt>30*60e3)loadWx();if(!drag&&!edit)render()};
+ window.onBadges=b=>{BADGE=b||{};if(st&&!drag)render()};
+ window.onPerm=(k,ok)=>{if(!ok){toast('Izin tidak diberikan');return}if(k==='cal'){loadCal();render()}if(k==='kontak'&&spot.classList.contains('on'))spotRes($('q').value)};
+ window.onResume=()=>{if(!st)return;battery();loadCal();if(Date.now()-wxAt>30*60e3)loadWx();if(!drag&&!edit)render()};
  let booted=false;
  window.onAppsReady=()=>{loadApps();if(!Object.keys(APPS).length)return;
   if(!booted){booted=true;if(!st||!st.pages)st=defAPK();if(!st.anim)st.anim='1';if(!st.city){st.city='Karawang';st.lat=-6.3227;st.lon=107.3376}
-   reconcile();battery();applyTheme();dev.classList.remove('cover','inner');dev.classList.add(Math.min(innerWidth,innerHeight)>520?'inner':'cover');fit();render();goPage(1,false);save();
+   reconcile();battery();loadCal();applyTheme();dev.classList.remove('cover','inner');dev.classList.add(Math.min(innerWidth,innerHeight)>520?'inner':'cover');fit();render();goPage(1,false);save();
    if(Date.now()-wxAt>30*60e3)loadWx()}
   else{reconcile();if(!drag)render();save()}};
- setInterval(()=>{if(st&&!drag&&!edit&&battery())render()},60000);
+ setInterval(()=>{if(st&&!drag&&!edit&&(battery()|loadCal()))render()},60000);
+ new MutationObserver(rw).observe(dev,{attributes:true,attributeFilter:['class']});
+ for(const o of [spot,fov,ctx,sheet])new MutationObserver(rw).observe(o,{attributes:true,attributeFilter:['class']});
+ addEventListener('resize',rw);
  Android.ready();
 }else{
 if(!st.anim)st.anim='1';D.querySelectorAll('#segA button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===st.anim));
