@@ -1,0 +1,13 @@
+name: Jaga kunci tanda tangan
+on:
+  schedule:
+    - cron: '17 3 */4 * *'
+  workflow_dispatch:
+jobs:
+  sentuh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.launcherduo-key
+          key: launcherduo-signing-v1

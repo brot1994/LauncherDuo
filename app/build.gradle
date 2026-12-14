@@ -6,11 +6,22 @@ android {
         applicationId 'id.bram.launcherduo'
         minSdk 30
         targetSdk 34
-        versionCode 6
-        versionName '1.4.1'
+        versionCode 7
+        versionName '1.4.2'
+    }
+    signingConfigs {
+        tetap {
+            def k = System.getenv('DUO_KEY')
+            if (k) {
+                storeFile file(k)
+                storePassword System.getenv('DUO_PASS')
+                keyAlias 'duo'
+                keyPassword System.getenv('DUO_PASS')
+            }
+        }
     }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.debug }
+        release { minifyEnabled false; signingConfig System.getenv('DUO_KEY') ? signingConfigs.tetap : signingConfigs.debug }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

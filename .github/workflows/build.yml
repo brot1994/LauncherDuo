@@ -17,9 +17,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Ambil kunci tanda tangan dari cache Actions
+        uses: actions/cache@v4
+        with:
+          path: ~/.launcherduo-key
+          key: launcherduo-signing-v1
+      - name: Buat kunci tanda tangan kalau belum ada
+        run: |
+          mkdir -p ~/.launcherduo-key
+          if [ ! -f ~/.launcherduo-key/key.jks ]; then
+            keytool -genkeypair -keystore ~/.launcherduo-key/key.jks -alias duo -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "launcherduo" -keypass "launcherduo" -dname "CN=Launcher Duo, O=Bram, C=ID"
+          fi
       - name: Build
         run: |
           set -o pipefail
+          export DUO_KEY="$HOME/.launcherduo-key/key.jks" DUO_PASS="launcherduo"
           gradle assembleRelease --no-daemon 2>&1 | tee build.log
       - name: Rename
         run: cp app/build/outputs/apk/release/app-release.apk LauncherDuo.apk

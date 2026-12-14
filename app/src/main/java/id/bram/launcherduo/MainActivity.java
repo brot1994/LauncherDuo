@@ -164,6 +164,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         setContentView(root);
         awm = AppWidgetManager.getInstance(this);
         host = new Host(this, HOST_ID);
+        BadgeService.activity = new WeakReference<>(this);
 
         web.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -574,6 +575,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface
         public void ready() {
             pageReady = true;
+            pushBadges(BadgeService.json);
             if (!"[]".equals(appsJson)) js("window.onAppsReady&&onAppsReady()");
         }
 
@@ -665,6 +667,16 @@ public class MainActivity extends Activity implements SensorEventListener {
                 boolean cal = "cal".equals(k);
                 requestPermissions(new String[]{cal ? Manifest.permission.READ_CALENDAR : Manifest.permission.READ_CONTACTS}, cal ? PERM_CAL : PERM_CON);
             });
+        }
+
+        @JavascriptInterface
+        public boolean badgeAccess() {
+            try {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                return nm.isNotificationListenerAccessGranted(new ComponentName(MainActivity.this, BadgeService.class));
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface
