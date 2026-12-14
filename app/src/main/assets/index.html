@@ -571,7 +571,7 @@ function settingsHTML(){const on=(k,v)=>st[k]===v?'on':'';return `<div class="gr
 <h5>Tema</h5><div class="row"><button data-set="theme" data-v="auto" class="${on('theme','auto')}">Ikut HP</button><button data-set="theme" data-v="light" class="${on('theme','light')}">Terang</button><button data-set="theme" data-v="dark" class="${on('theme','dark')}">Gelap</button></div>
 ${APK?`<h5>Kota untuk widget cuaca</h5><div class="row"><input id="city" value="${esc(st.city||'')}" aria-label="Kota"><button data-set="city">Simpan</button></div>
 <h5>Launcher utama</h5><div class="row"><button data-set="home">Jadikan launcher utama</button></div>`:''}
-${APK?`<h5>Titik notifikasi di ikon</h5><div class="row"><button data-set="badge">${Android.badgeAccess()?'Aktif — buka pengaturan akses':'Aktifkan akses notifikasi'}</button></div>`:''}
+${APK&&Android.badgeSupported?`<h5>Titik notifikasi di ikon</h5><div class="row"><button data-set="badge">${Android.badgeAccess()?'Aktif — buka pengaturan akses':'Aktifkan akses notifikasi'}</button></div>`:''}
 ${(st.hidden||[]).filter(id=>APPS[id]).length?`<h5>Aplikasi tersembunyi</h5>${st.hidden.filter(id=>APPS[id]).map(id=>`<div class="ha">${icon(id)}<span>${esc(APPS[id].n)}</span><div class="row"><button data-set="unhide" data-v="${esc(id)}">Tampilkan</button></div></div>`).join('')}`:''}
 <h5>Tata letak</h5><div class="row"><button data-set="reset">Reset tata letak</button></div></div>`}
 $('atur').addEventListener('click',()=>{$('sp').innerHTML=settingsHTML();sheet.classList.add('on')});
