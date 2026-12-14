@@ -1,5 +1,5 @@
 <resources>
-    <color name="duo_bg">#3B358C</color>
+    <color name="duo_bg">#F3E9EF</color>
     <style name="Duo" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>

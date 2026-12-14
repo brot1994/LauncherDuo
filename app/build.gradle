@@ -6,8 +6,8 @@ android {
         applicationId 'id.bram.launcherduo'
         minSdk 30
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     buildTypes {
         release { minifyEnabled false; signingConfig signingConfigs.debug }

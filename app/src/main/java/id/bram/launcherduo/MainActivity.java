@@ -86,7 +86,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         density = getResources().getDisplayMetrics().density;
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF3B358C);
+        web.setBackgroundColor(isNight() ? 0xFF15121A : 0xFFF3E9EF);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
