@@ -117,6 +117,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .x{position:absolute;top:-4px;left:calc(50% - var(--ic)/2 - 8px);width:22px;height:22px;border-radius:50%;background:rgba(110,110,118,.92);color:#fff;font:600 19px/20px Inter,sans-serif;text-align:center;display:none;z-index:3}
 .wg .x{left:0;top:-4px}
 .edit .x{display:block}
+.hm .it,.dock .it{touch-action:none}
 .edit .it{touch-action:none;animation:jg .28s ease-in-out infinite alternate}
 .edit .it:nth-child(2n){animation-delay:-.14s;animation-direction:alternate-reverse}
 .edit .wg{animation-name:jgs}
@@ -525,7 +526,7 @@ scr.addEventListener('contextmenu',e=>e.preventDefault());
 scr.addEventListener('pointerdown',e=>{
  if(!e.target.closest('.pages,.dock')||e.target.closest('.today,.lib'))return;
  const it=e.target.closest('.it');
- press={tgt:e.target,hm:!!e.target.closest('.hm'),x:e.clientX,y:e.clientY,it,moved:false,lp:false,x2:!!e.target.closest('.x'),mouse:e.pointerType==='mouse'};
+ press={sl0:pagesEl.scrollLeft,tgt:e.target,hm:!!e.target.closest('.hm'),x:e.clientX,y:e.clientY,it,moved:false,lp:false,x2:!!e.target.closest('.x'),mouse:e.pointerType==='mouse'};
  if(press.x2)return;
  press.t1=setTimeout(()=>{if(!press)return;press.lp=true;if(APK)Android.haptic();if(edit)return;if(it&&!it.classList.contains('wg'))showCtx(it);else enterEdit()},450);
  press.t2=setTimeout(()=>{if(press&&!edit&&!press.moved){closeCtx();enterEdit()}},1300);
@@ -537,11 +538,18 @@ scr.addEventListener('pointermove',e=>{
  if(!press.moved&&dist>8){press.moved=true;clr();
   if(edit&&press.it&&!press.x2){startDrag(e);return}
   if(press.lp&&ctx.classList.contains('on')&&press.it){closeCtx();enterEdit();press.it=scr.querySelector(`[data-u="${press.it.dataset.u}"]`);if(press.it)startDrag(e);return}}
- if(press.moved&&!edit&&!press.spot&&dy>50&&Math.abs(dx)<dy*.7&&press.hm){press.spot=true;openSpot()}
+ if(press.moved&&!edit&&!press.spot&&!press.pan&&dy>50&&Math.abs(dx)<dy*.7&&press.hm){press.spot=true;openSpot()}
+ if(press.moved&&!edit&&!press.spot&&press.it&&!press.mouse&&(press.pan||Math.abs(dx)>Math.abs(dy))){
+  if(!press.pan){press.pan=true;pagesEl.style.scrollSnapType='none'}
+  pagesEl.scrollLeft=press.sl0-dx}
 });
+function endPan(dx){const cw=pagesEl.clientWidth,base=Math.round(press0.sl0/cw),d=dx<-50?1:dx>50?-1:0;
+ pagesEl.scrollTo({left:Math.max(0,base+d)*cw,behavior:'smooth'});setTimeout(()=>{pagesEl.style.scrollSnapType=''},420)}
+let press0=null;
 scr.addEventListener('pointerup',e=>{
  clr();if(drag){endDrag();press=null;return}
  if(!press)return;const p=press;press=null;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(p.pan){press0=p;endPan(dx);return}
  if(p.mouse&&p.moved&&!p.spot&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){stepPage(dx<0?1:-1);return}
  if(p.moved||p.lp)return;
  if(p.x2&&p.it){removeU(p.it.dataset.u);return}
@@ -549,7 +557,7 @@ scr.addEventListener('pointerup',e=>{
   if(it.k==='f')openFolder(it.u);else if(!edit){if(it.k==='a')openApp(it.id,p.it.querySelector('.ic'));else{const sa=p.tgt&&p.tgt.closest('[data-a]');if(sa)openApp(sa.dataset.a,sa.querySelector('.ic')||sa);else wTap(it.t,p.it.querySelector('.w'))}}}
  else if(edit)exitEdit();
 });
-scr.addEventListener('pointercancel',()=>{clr();if(drag)endDrag();press=null});
+scr.addEventListener('pointercancel',()=>{clr();if(drag)endDrag();if(press&&press.pan){press0=press;endPan(0)}press=null});
 pagesEl.addEventListener('click',e=>{const s=e.target.closest('[data-spot]');if(s){openSpot();return}
  const a=e.target.closest('[data-a]');if(a){openApp(a.dataset.a,a.querySelector('.ic'));return}
  const c=e.target.closest('[data-c]');if(c){openFolder(null,c.dataset.c);return}
@@ -574,9 +582,10 @@ function moveDrag(e){
  const t=el.closest('.it');
  if(t&&t.dataset.u&&t.dataset.u!==drag.u){
   const [tl,ti]=find(t.dataset.u),tgt=tl[ti],ic=t.querySelector('.ic'),ir=ic&&ic.getBoundingClientRect();
-  const center=ir&&Math.abs(e.clientX-(ir.left+ir.width/2))<ir.width*.32&&Math.abs(e.clientY-(ir.top+ir.height/2))<ir.height*.32;
+  const center=ir&&e.clientX>ir.left-6&&e.clientX<ir.right+6&&e.clientY>ir.top-6&&e.clientY<ir.bottom+6;
   if(center&&src.k==='a'&&tgt.k!=='w'){clearTimeout(drag.rT);drag.pend=null;
-   if(drag.ft!==tgt.u&&!drag.ftT){drag.ftT=setTimeout(()=>{drag.ft=tgt.u;drag.ftT=null;scr.querySelectorAll('.ft').forEach(x=>x.classList.remove('ft'));const n=scr.querySelector(`.pages [data-u="${tgt.u}"],.dock [data-u="${tgt.u}"]`);if(n)n.classList.add('ft')},420)}
+   if(drag.ftc!==tgt.u){clearFt();drag.ftc=tgt.u}
+   if(drag.ft!==tgt.u&&!drag.ftT){drag.ftT=setTimeout(()=>{drag.ft=tgt.u;drag.ftT=null;if(APK)Android.haptic();scr.querySelectorAll('.ft').forEach(x=>x.classList.remove('ft'));const n=scr.querySelector(`.pages [data-u="${tgt.u}"],.dock [data-u="${tgt.u}"]`);if(n)n.classList.add('ft')},300)}
    return}
   clearFt();
   if(drag.last===tgt.u||drag.pend===tgt.u)return;
@@ -584,19 +593,20 @@ function moveDrag(e){
   if(tl===st.dock&&src.k==='w')return;
   clearTimeout(drag.rT);drag.pend=tgt.u;
   drag.rT=setTimeout(()=>{if(!drag)return;drag.pend=null;const [sl2,si2]=find(drag.u),[tl2,ti2]=find(tgt.u);if(!sl2||!tl2)return;
-   drag.last=tgt.u;sl2.splice(si2,1);const ni=tl2.indexOf(tgt);tl2.splice(sl2===tl2&&si2<ti2?ni+1:ni,0,src);render()},230);
+   drag.last=tgt.u;sl2.splice(si2,1);const ni=tl2.indexOf(tgt);tl2.splice(sl2===tl2&&si2<ti2?ni+1:ni,0,src);render()},380);
   return}
  clearFt();clearTimeout(drag.rT);drag.pend=null;
  const pg=el.closest('.pg.hm');
  if(pg&&!t){const l=st.pages[+pg.dataset.p];if(l&&(l!==sl||si!==l.length-1)){sl.splice(si,1);l.push(src);drag.last=null;render()}return}
  if(el.closest('.dock')&&!t&&sl!==st.dock&&src.k!=='w'&&st.dock.length<4){sl.splice(si,1);st.dock.push(src);drag.last=null;render()}
 }
-function clearFt(){if(drag.ftT){clearTimeout(drag.ftT);drag.ftT=null}if(drag.ft){drag.ft=null;scr.querySelectorAll('.ft').forEach(x=>x.classList.remove('ft'))}}
+function clearFt(){drag.ftc=null;if(drag.ftT){clearTimeout(drag.ftT);drag.ftT=null}if(drag.ft){drag.ft=null;scr.querySelectorAll('.ft').forEach(x=>x.classList.remove('ft'))}}
 function endDrag(){
  clearTimeout(drag.edT);clearTimeout(drag.ftT);clearTimeout(drag.rT);drag.gh.remove();
+ if(!drag.ft&&drag.ftc&&find(drag.ftc)[0])drag.ft=drag.ftc;
  if(drag.ft){const [sl,si]=find(drag.u),[tl,ti]=find(drag.ft),src=sl[si],tgt=tl[ti];
   if(tgt.k==='f')tgt.apps.push(src.id);else tl[ti]=F(CATS[APPS[tgt.id].c].split(' ')[0],[tgt.id,src.id]);
-  const [l2,i2]=find(drag.u);l2.splice(i2,1);toast('Folder dibuat')}
+  const [l2,i2]=find(drag.u);l2.splice(i2,1);toast(tgt.k==='f'?'Masuk ke folder '+tgt.name:'Folder dibuat')}
  drag=null;render();save();
 }
 
