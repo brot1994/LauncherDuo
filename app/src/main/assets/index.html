@@ -123,6 +123,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wl{display:grid;gap:2px}.wl button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--wink);padding:8px 2px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}.wl .ic{--ic:38px}.wl small{display:block;color:var(--sub);font-size:12px}
 .srow small{display:block;opacity:.75;font-size:12.5px}
 .im{overflow:hidden;background:#fff!important;padding:0}.im img{width:100%;height:100%;display:block;pointer-events:none}
+.wc.W{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 18px;border-radius:26px}
+.wc.W .wl{display:flex;align-items:center;gap:12px}.wc.W .wl svg{width:40px;height:40px}.wc.W big{font-size:30px;font-weight:500}.wc.W .city{font-size:12.5px;font-weight:500;margin:0}
+.wc.W .wr{text-align:right;display:flex;flex-direction:column}.wc.W .tclk{font-size:30px;font-weight:600;line-height:1.05}.wc.W small{font-size:12px}
+.wg.z-w{padding:6px 8px}.em{pointer-events:none}
 .wsa b{font-size:14px}.wsa .sg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:auto}
 .wsa button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--wink);overflow:hidden}
 .wsa button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wsa .ic{--ic:44px}
@@ -250,7 +254,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wo{display:flex;flex-wrap:wrap;gap:14px}
 .wo button{border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
 .wo .bx{height:140px;width:140px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-.wo .bx.m{width:296px}
+.wo .bx.m{width:296px}.wo .bx.w{width:296px;height:72px}
 .appv{position:absolute;z-index:55;display:none;overflow:hidden;background:linear-gradient(170deg,var(--a),var(--b));transition:left .32s cubic-bezier(.2,.9,.25,1),top .32s cubic-bezier(.2,.9,.25,1),width .32s cubic-bezier(.2,.9,.25,1),height .32s cubic-bezier(.2,.9,.25,1),border-radius .32s;touch-action:none}
 .dark .appv{background:linear-gradient(170deg,#202024,#0b0b0d)}
 .appv .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;transition:opacity .2s .1s;padding:30px;text-align:center}
@@ -275,7 +279,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 {
 const D=document,$=id=>D.getElementById(id);
 const APK=typeof Android!=='undefined'&&!!Android.getApps;
-const I18N_EN={"Mockup launcher gaya iPhone Duo untuk Galaxy Z Fold 7 dan Fold 8 — layar dalam tampil 2 halaman": "iPhone Duo-style launcher mockup for Galaxy Z Fold 7 and Fold 8 — inner screen shows 2 pages", "Layar luar": "Cover screen", "Layar dalam": "Inner screen", "Animasi Duo": "Duo animation", "Mati": "Off", "Layar penuh": "Full screen", "Reset": "Reset", "Ikut HP": "Follow phone", "Terang": "Light", "Gelap": "Dark", "Sudut engsel": "Hinge angle", "Animasi lipat": "Fold animation", "Geser slider sudut engsel atau ketuk Layar luar/dalam untuk melihat animasi buka-tutup · tahan ikon untuk menu · tahan lebih lama untuk mode edit (geser ikon, tumpuk untuk bikin folder) · geser ke bawah untuk cari · geser ke kanan paling ujung untuk App Library. Ikon, aplikasi dan isi widget hanya contoh.": "Drag the hinge-angle slider or tap Cover/Inner screen to see the fold animation · hold an icon for its menu · hold longer for edit mode (drag icons, stack them to make a folder) · swipe down to search · swipe to the far right for the App Library. Icons, apps and widget content are samples only.", "+ Widget": "+ Widget", "Atur": "Settings", "Selesai": "Done", "Cari": "Search", "Batal": "Cancel", "Tambah widget": "Add widget", "Cari aplikasi": "Search apps", "Ketuk widget untuk menaruhnya di halaman ini.": "Tap a widget to place it on this page.", "Widget dari aplikasi lain…": "Widgets from other apps…", "Widget aplikasi lain": "Widgets from other apps", "Pilih widget. Kalau Android meminta izin, pilih Izinkan.": "Pick a widget. If Android asks for permission, choose Allow.", "Tidak ada widget yang ditemukan.": "No widgets found.", "Kembali ke layar utama": "Back to home screen", "Nama folder": "Folder name", "Kota": "City", "Edit Layar Utama": "Edit Home Screen", "Info Aplikasi": "App Info", "Hapus dari Layar Utama": "Remove from Home Screen", "Sembunyikan Aplikasi": "Hide App", "Hapus Aplikasi": "Delete App", "Ganti Nama Folder": "Rename Folder", "Hapus Folder": "Remove Folder", "Hapus Widget": "Remove Widget", "Ukuran kecil": "Small size", "Ukuran sedang": "Medium size", "Ukuran besar": "Large size", "Aplikasi": "Apps", "Saran Aplikasi": "App Suggestions", "Pintasan": "Shortcuts", "Kontak": "Contacts", "Pengaturan": "Settings", "Tidak ada aplikasi": "No apps", "Pengaturan Wi-Fi": "Wi-Fi settings", "Setel alarm": "Set an alarm", "Izinkan akses kontak": "Allow contacts access", "Supaya kontak ikut muncul di pencarian": "So contacts show up in search", "Atur launcher": "Launcher settings", "Animasi buka-tutup": "Fold animation", "Gaya Duo": "Duo style", "Tema": "Theme", "Wallpaper": "Wallpaper", "Senja": "Sunset", "Gurun": "Desert", "Laut": "Ocean", "Malam": "Night", "Ungu": "Purple", "Foto": "Photo", "Pilih foto dari galeri…": "Choose photo from gallery…", "Pilih foto khusus layar dalam…": "Choose a separate inner-screen photo…", "Ganti foto khusus layar dalam…": "Change inner-screen photo…", "Hapus foto layar dalam": "Remove inner-screen photo", "Kota untuk widget cuaca": "City for the weather widget", "Simpan": "Save", "Launcher utama": "Default launcher", "Jadikan launcher utama": "Make default launcher", "Titik notifikasi di ikon": "Notification badges on icons", "Aktifkan akses notifikasi": "Turn on notification access", "Aktif — buka pengaturan akses": "On — open access settings", "Aplikasi tersembunyi": "Hidden apps", "Tampilkan": "Show", "Tata letak": "Layout", "Reset tata letak": "Reset layout", "Bahasa": "Language", "Aplikasi baru": "New apps", "Tambah ke Layar Utama": "Add to Home Screen", "Hanya App Library": "App Library only", "Jadikan Launcher Duo sebagai launcher utama?": "Make Launcher Duo your default launcher?", "Supaya tombol Home selalu membuka Launcher Duo, bukan One UI Home.": "So the Home button always opens Launcher Duo instead of One UI Home.", "Nanti saja": "Not now", "Jangan tanya lagi": "Don't ask again", "Kecepatan animasi": "Animation speed", "Cepat": "Fast", "Normal": "Normal", "Lambat": "Slow", "Ikut sistem": "Follow system", "Cuaca kecil": "Weather small", "Cuaca sedang": "Weather medium", "Kalender kecil": "Calendar small", "Kalender sedang": "Calendar medium", "Jam": "Clock", "Baterai": "Batteries", "Pengingat": "Reminders", "Memuat…": "Loading…", "Mengisi daya": "Charging", "HP": "Phone", "Pena": "Pen", "Skrg": "Now", "Kenangan": "Memories", "Ketuk untuk menampilkan jadwal": "Tap to show your schedule", "Tidak ada acara lagi hari ini": "No more events today", "Cerah": "Clear", "Cerah berawan": "Partly cloudy", "Berawan": "Cloudy", "Berkabut": "Foggy", "Hujan": "Rain", "Salju": "Snow", "Badai petir": "Thunderstorm", "MINGGU": "SUNDAY", "SENIN": "MONDAY", "SELASA": "TUESDAY", "RABU": "WEDNESDAY", "KAMIS": "THURSDAY", "JUMAT": "FRIDAY", "SABTU": "SATURDAY", "MIN": "SUN", "SEN": "MON", "SEL": "TUE", "RAB": "WED", "KAM": "THU", "JUM": "FRI", "SAB": "SAT", "Bayar listrik": "Pay electricity bill", "Telepon bengkel": "Call the garage", "Beli kopi": "Buy coffee", "Rapat mingguan": "Weekly meeting", "Telepon pemasok": "Call supplier", "Ruang rapat 1": "Meeting room 1", "Aplikasi contoh. Di versi APK, ikon ini membuka aplikasi aslinya.": "Sample app. In the APK, this icon opens the real app.", "Geser ke atas atau ketuk garis bawah untuk kembali": "Swipe up or tap the bottom bar to go back", "Saran": "Suggestions", "Baru Ditambahkan": "Recently Added", "Sosial": "Social", "Produktivitas": "Productivity", "Utilitas": "Utilities", "Hiburan": "Entertainment", "Kreativitas": "Creativity", "Info & Bacaan": "Information & Reading", "Kesehatan & Kebugaran": "Health & Fitness", "Lainnya": "Other", "Kesehatan": "Health", "Tampilan & kecerahan": "Display & brightness", "Suara & getaran": "Sounds & vibration", "Notifikasi": "Notifications", "Penyimpanan": "Storage", "Lokasi": "Location", "Keamanan & privasi": "Security & privacy", "Tanggal & waktu": "Date & time", "Bahasa & keyboard": "Language & keyboard", "Penggunaan data": "Data usage", "Mode pesawat": "Airplane mode", "Hotspot & koneksi": "Hotspot & connections", "NFC & pembayaran": "NFC & payments", "Akun & sinkronisasi": "Accounts & sync", "Aksesibilitas": "Accessibility", "Tentang ponsel": "About phone", "Aplikasi beranda": "Home app", "Semua pengaturan": "All settings", "Aplikasi ditampilkan lagi": "App shown again", "Tidak ada koneksi internet": "No internet connection", "Foto terlalu besar untuk disimpan": "Photo is too large to save", "Foto tidak bisa dibuka": "Photo could not be opened", "Izin tidak diberikan": "Permission not granted", "Ketuk 2x baris jam untuk keluar": "Double-tap the clock bar to exit", "Kota tidak ditemukan": "City not found", "Tata letak direset": "Layout reset", "Wallpaper diganti": "Wallpaper changed", "Folder dibuat": "Folder created", "Widget dihapus": "Widget removed", "Dihapus dari Layar Utama": "Removed from Home Screen", "Di HP akan membuka pengaturan": "On the phone this opens Settings", "Di HP akan membuka kontak": "On the phone this opens the contact"};
+const I18N_EN={"Mockup launcher gaya iPhone Duo untuk Galaxy Z Fold 7 dan Fold 8 — layar dalam tampil 2 halaman": "iPhone Duo-style launcher mockup for Galaxy Z Fold 7 and Fold 8 — inner screen shows 2 pages", "Layar luar": "Cover screen", "Layar dalam": "Inner screen", "Animasi Duo": "Duo animation", "Mati": "Off", "Layar penuh": "Full screen", "Reset": "Reset", "Ikut HP": "Follow phone", "Terang": "Light", "Gelap": "Dark", "Sudut engsel": "Hinge angle", "Animasi lipat": "Fold animation", "Geser slider sudut engsel atau ketuk Layar luar/dalam untuk melihat animasi buka-tutup · tahan ikon untuk menu · tahan lebih lama untuk mode edit (geser ikon, tumpuk untuk bikin folder) · geser ke bawah untuk cari · geser ke kanan paling ujung untuk App Library. Ikon, aplikasi dan isi widget hanya contoh.": "Drag the hinge-angle slider or tap Cover/Inner screen to see the fold animation · hold an icon for its menu · hold longer for edit mode (drag icons, stack them to make a folder) · swipe down to search · swipe to the far right for the App Library. Icons, apps and widget content are samples only.", "+ Widget": "+ Widget", "Atur": "Settings", "Selesai": "Done", "Cari": "Search", "Batal": "Cancel", "Tambah widget": "Add widget", "Cari aplikasi": "Search apps", "Ketuk widget untuk menaruhnya di halaman ini.": "Tap a widget to place it on this page.", "Widget dari aplikasi lain…": "Widgets from other apps…", "Widget aplikasi lain": "Widgets from other apps", "Pilih widget. Kalau Android meminta izin, pilih Izinkan.": "Pick a widget. If Android asks for permission, choose Allow.", "Tidak ada widget yang ditemukan.": "No widgets found.", "Kembali ke layar utama": "Back to home screen", "Nama folder": "Folder name", "Kota": "City", "Edit Layar Utama": "Edit Home Screen", "Info Aplikasi": "App Info", "Hapus dari Layar Utama": "Remove from Home Screen", "Sembunyikan Aplikasi": "Hide App", "Hapus Aplikasi": "Delete App", "Ganti Nama Folder": "Rename Folder", "Hapus Folder": "Remove Folder", "Hapus Widget": "Remove Widget", "Ukuran kecil": "Small size", "Ukuran sedang": "Medium size", "Ukuran besar": "Large size", "Aplikasi": "Apps", "Saran Aplikasi": "App Suggestions", "Pintasan": "Shortcuts", "Kontak": "Contacts", "Pengaturan": "Settings", "Tidak ada aplikasi": "No apps", "Pengaturan Wi-Fi": "Wi-Fi settings", "Setel alarm": "Set an alarm", "Izinkan akses kontak": "Allow contacts access", "Supaya kontak ikut muncul di pencarian": "So contacts show up in search", "Atur launcher": "Launcher settings", "Animasi buka-tutup": "Fold animation", "Gaya Duo": "Duo style", "Tema": "Theme", "Wallpaper": "Wallpaper", "Senja": "Sunset", "Gurun": "Desert", "Laut": "Ocean", "Malam": "Night", "Ungu": "Purple", "Foto": "Photo", "Pilih foto dari galeri…": "Choose photo from gallery…", "Pilih foto khusus layar dalam…": "Choose a separate inner-screen photo…", "Ganti foto khusus layar dalam…": "Change inner-screen photo…", "Hapus foto layar dalam": "Remove inner-screen photo", "Kota untuk widget cuaca": "City for the weather widget", "Simpan": "Save", "Launcher utama": "Default launcher", "Jadikan launcher utama": "Make default launcher", "Titik notifikasi di ikon": "Notification badges on icons", "Aktifkan akses notifikasi": "Turn on notification access", "Aktif — buka pengaturan akses": "On — open access settings", "Aplikasi tersembunyi": "Hidden apps", "Tampilkan": "Show", "Tata letak": "Layout", "Reset tata letak": "Reset layout", "Bahasa": "Language", "Cuaca lebar": "Weather wide", "Susunan dari Samsung": "Layout from Samsung", "Terapkan susunan Samsung (Fold 7)": "Apply Samsung layout (Fold 7)", "Susunan home screen sekarang akan diganti. Lanjutkan?": "Your current home screen layout will be replaced. Continue?", "Ya, terapkan": "Yes, apply", "Susunan Samsung diterapkan": "Samsung layout applied", "Aplikasi baru": "New apps", "Tambah ke Layar Utama": "Add to Home Screen", "Hanya App Library": "App Library only", "Jadikan Launcher Duo sebagai launcher utama?": "Make Launcher Duo your default launcher?", "Supaya tombol Home selalu membuka Launcher Duo, bukan One UI Home.": "So the Home button always opens Launcher Duo instead of One UI Home.", "Nanti saja": "Not now", "Jangan tanya lagi": "Don't ask again", "Kecepatan animasi": "Animation speed", "Cepat": "Fast", "Normal": "Normal", "Lambat": "Slow", "Ikut sistem": "Follow system", "Cuaca kecil": "Weather small", "Cuaca sedang": "Weather medium", "Kalender kecil": "Calendar small", "Kalender sedang": "Calendar medium", "Jam": "Clock", "Baterai": "Batteries", "Pengingat": "Reminders", "Memuat…": "Loading…", "Mengisi daya": "Charging", "HP": "Phone", "Pena": "Pen", "Skrg": "Now", "Kenangan": "Memories", "Ketuk untuk menampilkan jadwal": "Tap to show your schedule", "Tidak ada acara lagi hari ini": "No more events today", "Cerah": "Clear", "Cerah berawan": "Partly cloudy", "Berawan": "Cloudy", "Berkabut": "Foggy", "Hujan": "Rain", "Salju": "Snow", "Badai petir": "Thunderstorm", "MINGGU": "SUNDAY", "SENIN": "MONDAY", "SELASA": "TUESDAY", "RABU": "WEDNESDAY", "KAMIS": "THURSDAY", "JUMAT": "FRIDAY", "SABTU": "SATURDAY", "MIN": "SUN", "SEN": "MON", "SEL": "TUE", "RAB": "WED", "KAM": "THU", "JUM": "FRI", "SAB": "SAT", "Bayar listrik": "Pay electricity bill", "Telepon bengkel": "Call the garage", "Beli kopi": "Buy coffee", "Rapat mingguan": "Weekly meeting", "Telepon pemasok": "Call supplier", "Ruang rapat 1": "Meeting room 1", "Aplikasi contoh. Di versi APK, ikon ini membuka aplikasi aslinya.": "Sample app. In the APK, this icon opens the real app.", "Geser ke atas atau ketuk garis bawah untuk kembali": "Swipe up or tap the bottom bar to go back", "Saran": "Suggestions", "Baru Ditambahkan": "Recently Added", "Sosial": "Social", "Produktivitas": "Productivity", "Utilitas": "Utilities", "Hiburan": "Entertainment", "Kreativitas": "Creativity", "Info & Bacaan": "Information & Reading", "Kesehatan & Kebugaran": "Health & Fitness", "Lainnya": "Other", "Kesehatan": "Health", "Tampilan & kecerahan": "Display & brightness", "Suara & getaran": "Sounds & vibration", "Notifikasi": "Notifications", "Penyimpanan": "Storage", "Lokasi": "Location", "Keamanan & privasi": "Security & privacy", "Tanggal & waktu": "Date & time", "Bahasa & keyboard": "Language & keyboard", "Penggunaan data": "Data usage", "Mode pesawat": "Airplane mode", "Hotspot & koneksi": "Hotspot & connections", "NFC & pembayaran": "NFC & payments", "Akun & sinkronisasi": "Accounts & sync", "Aksesibilitas": "Accessibility", "Tentang ponsel": "About phone", "Aplikasi beranda": "Home app", "Semua pengaturan": "All settings", "Aplikasi ditampilkan lagi": "App shown again", "Tidak ada koneksi internet": "No internet connection", "Foto terlalu besar untuk disimpan": "Photo is too large to save", "Foto tidak bisa dibuka": "Photo could not be opened", "Izin tidak diberikan": "Permission not granted", "Ketuk 2x baris jam untuk keluar": "Double-tap the clock bar to exit", "Kota tidak ditemukan": "City not found", "Tata letak direset": "Layout reset", "Wallpaper diganti": "Wallpaper changed", "Folder dibuat": "Folder created", "Widget dihapus": "Widget removed", "Dihapus dari Layar Utama": "Removed from Home Screen", "Di HP akan membuka pengaturan": "On the phone this opens Settings", "Di HP akan membuka kontak": "On the phone this opens the contact"};
 const I18N_APPS={"Telepon": "Phone", "Pesan": "Messages", "Kamera": "Camera", "Galeri": "Photos", "Musik": "Music", "Peta": "Maps", "Cuaca": "Weather", "Kalender": "Calendar", "Catatan": "Notes", "Kalkulator": "Calculator", "Perekam": "Voice Memos", "File": "Files", "Toko App": "App Store", "Kontak": "Contacts", "Dompet": "Wallet", "Buku": "Books", "Rumah": "Home", "Kebugaran": "Fitness", "Terjemah": "Translate", "Sketsa": "Sketch", "Video": "Video", "Podcast": "Podcasts", "Game": "Games", "Browser": "Browser", "Email": "Mail"};
 const I18N_RX=[[/^(.+) ditambahkan$/,'$1 added'],[/^(.+) disembunyikan$/,'$1 hidden'],[/^Masuk ke folder (.+)$/,'Added to folder $1'],[/^Mencari (.+)…$/,'Searching $1…'],[/^Cuaca: (.+)$/,'Weather: $1'],[/^Cari di web: (.+)$/,'Search the web: $1'],[/^T:(\S+) R:(\S+)$/,'H:$1 L:$2'],[/^(\d+)° tertutup$/,'$1° closed'],[/^(\d+)° terbuka$/,'$1° open'],[/^Sepanjang hari$/,'All day'],[/^\(Tanpa judul\)$/,'(No title)']];
 const BULAN_EN={Januari:'January',Februari:'February',Maret:'March',April:'April',Mei:'May',Juni:'June',Juli:'July',Agustus:'August',September:'September',Oktober:'October',November:'November',Desember:'December'};
@@ -283,6 +287,7 @@ function sysLang(){let l='';try{l=APK&&Android.lang?Android.lang():''}catch(e){}
 let LANG='id';
 function trText(t){if(LANG==='id'||!t)return t;const k=t.trim();if(!k)return t;
  let r=I18N_EN[k];if(r===undefined&&!APK)r=I18N_APPS[k];
+ if(r===undefined){const m2=k.match(/^(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu), (\d+) (\S+)$/);if(m2){const H={Minggu:'Sun',Senin:'Mon',Selasa:'Tue',Rabu:'Wed',Kamis:'Thu',Jumat:'Fri',Sabtu:'Sat'};r=H[m2[1]]+', '+(BULAN_EN[m2[3]]||m2[3])+' '+m2[2]}}
  if(r===undefined){const m=k.match(/^(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)( \d{4})?$/);if(m)r=BULAN_EN[m[1]]+(m[2]||'')}
  if(r===undefined)for(const [rx,rep] of I18N_RX)if(rx.test(k)){r=k.replace(rx,rep);break}
  if(r===undefined)r=k;r=r.replace(/\b(\d{1,2})\.(\d{2})\b/g,'$1:$2');
@@ -354,6 +359,8 @@ try{WX=JSON.parse(localStorage.getItem('duo-wx'));wxAt=WX?WX.at:0}catch(e){}
 const wmo=c=>c===0?['sun','Cerah']:c<=2?['sc','Cerah berawan']:c===3?['cld','Berawan']:c<=48?['cld','Berkabut']:c<=67||(c>=80&&c<=82)?['rn','Hujan']:c<=77?['cld','Salju']:['rn','Badai petir'];
 function wHTML(t,s,it){
  const d=new Date();
+ if(t==='cuaca'&&s==='w'){const w=APK?WX:{city:'Karawang',t:31,code:2},gl=w?wmo(w.code)[0]:'cld';
+  return `<div class="w wc W"><div class="wl">${g(gl)}<div><big>${w?w.t:'--'}°</big><span class="city">${esc(w?w.city:(st.city||''))}</span></div></div><div class="wr"><b class="tclk">--.--</b><small>${HARI[d.getDay()].charAt(0)+HARI[d.getDay()].slice(1).toLowerCase()}, ${d.getDate()} ${BULAN[d.getMonth()]}</small></div></div>`}
  if(t==='cuaca'&&APK){const S2=s==='s'?'S':'';if(!WX)return `<div class="w wc ${S2}"><div class="r1"><div><span class="city">${esc(st.city||'Cuaca')}</span><big>--°</big></div><div class="cnd">${g('cld')}<span>Memuat…</span></div></div></div>`;
   const [gl,ds]=wmo(WX.code);return `<div class="w wc ${S2}"><div class="r1"><div><span class="city">${esc(WX.city)}</span><big>${WX.t}°</big></div><div class="cnd">${g(gl)}<span>${ds}</span><small>T:${WX.hi}° R:${WX.lo}°</small></div></div><div class="hr">${WX.hours.map((h,i)=>`<i><small>${i?h.h:'Skrg'}</small>${g(wmo(h.c)[0])}<b>${h.t}°</b></i>`).join('')}</div></div>`}
  if(t==='baterai'&&APK){const c=BAT.l<=20&&!BAT.c?'#ff3b30':'#34c759';return `<div class="w wb one"><i><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--line)" stroke-width="4.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${(BAT.l/100*119.4).toFixed(1)} 200" transform="rotate(-90 24 24)"/></svg>HP</i><div class="bt"><big>${BAT.l}%</big><small>${BAT.c?'Mengisi daya':'Baterai'}</small></div></div>`}
@@ -385,7 +392,7 @@ function wTap(t,el){
  if(t==='jam')Android.openAction('alarm','');else if(t==='kalender'){if(!CAL.perm)Android.requestPerm('cal');else Android.openAction('kalender','')}else if(t==='baterai')Android.openAction('baterai','');
  else if(t==='cuaca'){const w=Object.values(APPS).find(a=>/cuaca|weather/i.test(a.n));if(w)openApp(w.id,el);else Android.openAction('web','cuaca '+(st.city||''))}
 }
-const WOPT=APK?[['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender kecil'],['kalender','m','Kalender sedang'],['jam','s','Jam'],['baterai','s','Baterai'],['saran','m','Saran Aplikasi']]:[['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender kecil'],['kalender','m','Kalender sedang'],['jam','s','Jam'],['saran','m','Saran Aplikasi'],['pengingat','m','Pengingat'],['baterai','m','Baterai'],['foto','m','Foto']];
+const WOPT=APK?[['cuaca','w','Cuaca lebar'],['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender kecil'],['kalender','m','Kalender sedang'],['jam','s','Jam'],['baterai','s','Baterai'],['saran','m','Saran Aplikasi']]:[['cuaca','w','Cuaca lebar'],['cuaca','s','Cuaca kecil'],['cuaca','m','Cuaca sedang'],['kalender','s','Kalender kecil'],['kalender','m','Kalender sedang'],['jam','s','Jam'],['saran','m','Saran Aplikasi'],['pengingat','m','Pengingat'],['baterai','m','Baterai'],['foto','m','Foto']];
 
 /* state */
 let uid=0;const U=o=>(o.u='u'+(++uid),o);
@@ -398,6 +405,59 @@ if(!APK&&(!st||!st.pages))st=DEF();
 const CATMAP={'-1':'lain',0:'game',1:'hib',2:'hib',3:'kre',4:'sos',5:'inf',6:'uti',7:'pro',8:'uti'};
 function loadApps(){let list=[];try{list=JSON.parse(Android.getApps())}catch(e){}for(const k in APPS)delete APPS[k];
  for(const a of list)APPS[a.id]={id:a.id,n:a.n,c:CATMAP[a.c]||'lain',img:a.img,t:a.t}}
+const E=0;
+const PRESETS={f7:{name:'Fold 7',dock:['Contacts|Kontak','Messages|Pesan','Volume Melayang','Power|Lock screen|Screen off|Kunci layar|Matikan','Phone|Telepon'],
+ pages:[
+  [{w:'cuaca',s:'w'},'Keep Notes|Keep',E,E,'Wallet|Samsung Wallet','Maps','BtuNote','Photos|Foto','Gallery|Galeri',
+   {f:'Ai',a:['ChatGPT','Gemini','Copilot','Grok','Claude']},'Calendar|Kalender','Profil Suara','Camera|Kamera',
+   'BARDI','Play Store','EZVIZ','Outlook','Settings|Pengaturan','Panecal','Chrome','WhatsApp'],
+  ['Stopwatch','Translate|Terjemahan','{Marketplace}','detikcom',
+   'Zoom','Hik-Connect','{Smart Home}','{Sim Card}',
+   'Spotify','{Media Player}','Alarm Clock X','{Messenger}',
+   'YT Music|YouTube Music','Netflix','{Banking}','Livin',
+   E,E,E,'Tokopedia',
+   'Instagram','ExpressVPN','Gojek','YouTube'],
+  ['mTOYOTA','{social}','Ruler','Digital Korlantas',
+   'Prayer Times','{Google}','Firefox','{Cinema}',
+   'Halodoc','{Digital money}','{Listrik}','Traveloka',
+   'My Files|File Saya','Secure Folder|Folder Aman','Facebook','{Health sync}',
+   'Find Hub','{Backup n download}','{Game claude}','QR & Barcode|QR',
+   'Lanjut Playlist','{Remote}']
+ ],
+ folders:{
+  'Marketplace':['OLX','Mobil123','Shopee','Klik Indomaret|KlikIndomaret'],
+  'Smart Home':['Tuya|Tuya Smart','Smart Life','Xiaomi Home|Mi Home','SmartThings','eWeLink','Tapo','Yeelight'],
+  'Sim Card':['MyTelkomsel|Telkomsel','by.U|byU','myXL|XL'],
+  'Media Player':['Vidio','Google TV','Disney','HBO','Prime Video','Viu','MAXstream','VLC'],
+  'Messenger':['Discord','WhatsApp Business','Telegram','LINE','Signal'],
+  'Banking':['BCA mobile|m-BCA','myBCA','wondr','blu','Pegadaian','Jenius'],
+  'social':['Threads','X'],
+  'Google':['Google','Chrome','Gmail','Maps','YouTube','Photos|Foto'],
+  'Cinema':['M-Tix|MTix|m.tix','CGV','TIX ID'],
+  'Digital money':['DANA','LinkAja','AstraPay','OVO'],
+  'Listrik':['Voltron','Charge+','Terra Charge|TerraCharge','ABRP','PLN Mobile','Starvo'],
+  'Health sync':['Health Connect','Health Sync','Samsung Health','Google Fit|Fit'],
+  'Backup n download':['Backup Keluarga','Simpan Media','CamScanner'],
+  'Game claude':['Kartu Klasik','Tugas Tim','Petir Langit','Lahap Laut','Ular Tangga'],
+  'Remote':['Remote TV|RemoteTV','Remote Tablet|RemoteTabletPlay','Remote Suara']
+ }}};
+function matchApp(pat,used){const L=Object.values(APPS),ok=a=>!used||!used.has(a.id);
+ for(const p of pat.split('|')){const q=p.toLowerCase();const a=L.find(a=>ok(a)&&a.n.toLowerCase()===q);if(a)return a.id}
+ for(const p of pat.split('|')){const q=p.toLowerCase();if(q.length<3)continue;const a=L.find(a=>ok(a)&&a.n.toLowerCase().startsWith(q));if(a)return a.id}
+ for(const p of pat.split('|')){const q=p.toLowerCase();if(q.length<4)continue;const a=L.find(a=>ok(a)&&a.n.toLowerCase().includes(q));if(a)return a.id}
+ return null}
+function buildPreset(key){const P=PRESETS[key];if(!P)return null;const used=new Set();
+ const mkF=(name,list)=>{const ids=[];for(const p of list){const id=matchApp(p,null);if(id&&!ids.includes(id))ids.push(id)}return ids.length>1?F(name,ids):ids.length===1?A(ids[0]):null};
+ const mk=x=>{if(x===E)return U({k:'e'});if(typeof x==='object'){if(x.w)return W(x.w,x.s);if(x.f)return mkF(x.f,x.a)}
+  const fm=typeof x==='string'&&x.match(/^\{(.+)\}$/);if(fm)return mkF(fm[1],P.folders[fm[1]]||[])||U({k:'e'});
+  const id=matchApp(x,null);return id?A(id):U({k:'e'})};
+ const pages=P.pages.map(pg=>pg.map(mk).filter(Boolean));
+ const dock=P.dock.map(p=>matchApp(p,null)).filter(Boolean).slice(0,5).map(A);
+ return {pages,dock}}
+const presetKey=()=>{let m='';try{m=Android.model()||''}catch(e){}return /^SM-F966/i.test(m)?'f7':null};
+function applyPreset(key){const b=buildPreset(key);if(!b)return false;
+ lists().flat().forEach(it=>{if(APK&&it.k==='w'&&it.t==='aw'&&it.wid)Android.deleteWidget(it.wid)});
+ st.pages=b.pages;st.dock=b.dock;st.known=Object.keys(APPS);st.newApps=st.newApps||'lib';edit=false;dev.classList.remove('edit');render();goPage(1,false);save();return true}
 function defAPK(){
  const all=Object.values(APPS).sort((a,b)=>a.n.localeCompare(b.n));let df={};try{df=JSON.parse(Android.getDefaults())}catch(e){}
  const rx={dial:/telepon|phone/i,sms:/pesan|messages/i,browser:/chrome|internet|browser/i,camera:/kamera|camera/i};
@@ -418,7 +478,7 @@ function reconcile(){
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 let edit=false,press=null,drag=null,S=1,full=false;
-const CAP=24,slots=it=>it.k==='w'?{s:4,m:8,l:16}[it.s]:1;
+const CAP=24,slots=it=>it.k==='w'?{s:4,m:8,l:16,w:4}[it.s]:1;
 function normalize(){
  for(let i=0;i<st.pages.length;i++){let sum=0;const p=st.pages[i];for(let j=0;j<p.length;j++){sum+=slots(p[j]);if(sum>CAP){const rest=p.splice(j);if(!st.pages[i+1])st.pages.push([]);st.pages[i+1].unshift(...rest);break}}}
  if(edit){if(st.pages[st.pages.length-1].length)st.pages.push([])}
@@ -430,9 +490,10 @@ function find(u){for(const l of lists()){const i=l.findIndex(x=>x.u===u);if(i>-1
 /* render */
 function itemHTML(it){
  const ds=drag&&drag.u===it.u?' ds':'';
+ if(it.k==='e')return `<div class="it em" data-u="${it.u}"></div>`;
  if(it.k==='a'){const a=APPS[it.id];if(!a)return '';return `<div class="it ap${ds}" data-u="${it.u}">${icon(it.id)}${bHTML(bcount(it.id))}<span>${esc(a.n)}</span><b class="x">−</b></div>`}
  if(it.k==='f')return `<div class="it fo${ds}" data-u="${it.u}"><div class="ic fi">${it.apps.slice(0,9).map(id=>icon(id,'mi')).join('')}</div>${bHTML(it.apps.reduce((n,id)=>n+bcount(id),0))}<span>${esc(it.name)}</span><b class="x">−</b></div>`;
- return `<div class="it wg z-${it.s}${ds}" data-u="${it.u}" style="grid-column:span ${it.s==='s'?2:4};grid-row:span ${it.s==='l'?4:2}">${wHTML(it.t,it.s,it)}<b class="x">−</b></div>`;
+ return `<div class="it wg z-${it.s}${ds}" data-u="${it.u}" style="grid-column:span ${it.s==='s'?2:4};grid-row:span ${it.s==='l'?4:it.s==='w'?1:2}">${wHTML(it.t,it.s,it)}<b class="x">−</b></div>`;
 }
 const sfHTML=t=>`<button class="sf" data-spot="1">${g('srch')}${t}</button>`;
 function todayHTML(){return `<div class="pg today" data-l="0">${sfHTML('Cari')}${(APK?[['cuaca','m'],['saran','m'],['baterai','m']]:[['cuaca','m'],['saran','m'],['pengingat','m'],['baterai','m'],['foto','m']]).map(([t,s])=>`<div data-w="${t}">${wHTML(t,s)}</div>`).join('')}</div>`}
@@ -480,7 +541,7 @@ function doRW(){const hide=edit||!!drag||spot.classList.contains('on')||fov.clas
 let scT;pagesEl.addEventListener('scroll',()=>{rw();dots();$('pill').classList.add('sc');clearTimeout(scT);scT=setTimeout(()=>$('pill').classList.remove('sc'),700)},{passive:true});
 
 /* clock */
-function tick(){const d=new Date();$('tm').textContent=String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0');
+function tick(){const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0');$('tm').textContent=hm;scr.querySelectorAll('.tclk').forEach(e=>{const v=LANG==='en'?hm.replace('.',':'):hm;if(e.textContent!==v)e.textContent=v});
  const h=(d.getHours()%12+d.getMinutes()/60)*30,m=(d.getMinutes()+d.getSeconds()/60)*6,s=d.getSeconds()*6;
  scr.querySelectorAll('.wj svg').forEach(v=>{v.querySelector('.hh').setAttribute('transform',`rotate(${h} 50 50)`);v.querySelector('.mh').setAttribute('transform',`rotate(${m} 50 50)`);v.querySelector('.sh').setAttribute('transform',`rotate(${s} 50 50)`)})}
 const clockT=setInterval(tick,1000);
@@ -613,9 +674,13 @@ ${APK?`<h5>Kota untuk widget cuaca</h5><div class="row"><input id="city" value="
 ${APK&&Android.badgeAccess?`<h5>Titik notifikasi di ikon</h5><div class="row"><button data-set="badge">${Android.badgeAccess()?'Aktif — buka pengaturan akses':'Aktifkan akses notifikasi'}</button></div>`:''}
 ${(st.hidden||[]).filter(id=>APPS[id]).length?`<h5>Aplikasi tersembunyi</h5>${st.hidden.filter(id=>APPS[id]).map(id=>`<div class="ha">${icon(id)}<span>${esc(APPS[id].n)}</span><div class="row"><button data-set="unhide" data-v="${esc(id)}">Tampilkan</button></div></div>`).join('')}`:''}
 <h5>Aplikasi baru</h5><div class="row"><button data-set="newapps" data-v="home" class="${st.newApps!=='lib'?'on':''}">Tambah ke Layar Utama</button><button data-set="newapps" data-v="lib" class="${st.newApps==='lib'?'on':''}">Hanya App Library</button></div>
+${APK?`<h5>Susunan dari Samsung</h5><div class="row">${PRESETS.f7?`<button data-set="preset" data-v="f7">Terapkan susunan Samsung (Fold 7)</button>`:''}</div>${st._askPreset?`<p style="margin:8px 0 0">Susunan home screen sekarang akan diganti. Lanjutkan?</p><div class="row" style="margin-top:8px"><button data-set="presetok" data-v="${st._askPreset}" class="on">Ya, terapkan</button><button data-set="presetno">Batal</button></div>`:''}`:''}
 <h5>Tata letak</h5><div class="row"><button data-set="reset">Reset tata letak</button></div></div>`}
 $('atur').addEventListener('click',()=>{$('sp').innerHTML=settingsHTML();sheet.classList.add('on')});
 async function doSet(k,v){
+ if(k==='preset'){st._askPreset=v;$('sp').innerHTML=settingsHTML();return}
+ if(k==='presetno'){delete st._askPreset;$('sp').innerHTML=settingsHTML();return}
+ if(k==='presetok'){delete st._askPreset;sheet.classList.remove('on');if(applyPreset(v))toast('Susunan Samsung diterapkan');return}
  if(k==='newapps'){st.newApps=v;save();$('sp').innerHTML=settingsHTML();return}
  if(k==='spd'){st.spd=v;save();$('sp').innerHTML=settingsHTML();return}
  if(k==='anim'||k==='theme'){st[k]=v;applyTheme();D.querySelectorAll('#segA button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===st.anim));save();$('sp').innerHTML=settingsHTML();return}
@@ -718,7 +783,7 @@ function moveDrag(e){
    return}
   clearFt();
   if(drag.last===tgt.u||drag.pend===tgt.u)return;
-  if(tl===st.dock&&sl!==st.dock&&(src.k==='w'||st.dock.length>=4))return;
+  if(tl===st.dock&&sl!==st.dock&&(src.k==='w'||st.dock.length>=5))return;
   if(tl===st.dock&&src.k==='w')return;
   clearTimeout(drag.rT);drag.pend=tgt.u;
   drag.rT=setTimeout(()=>{if(!drag)return;drag.pend=null;const [sl2,si2]=find(drag.u),[tl2,ti2]=find(tgt.u);if(!sl2||!tl2)return;
@@ -727,7 +792,7 @@ function moveDrag(e){
  clearFt();clearTimeout(drag.rT);drag.pend=null;
  const pg=el.closest('.pg.hm');
  if(pg&&!t){const l=st.pages[+pg.dataset.p];if(l&&(l!==sl||si!==l.length-1)){sl.splice(si,1);l.push(src);drag.last=null;render()}return}
- if(el.closest('.dock')&&!t&&sl!==st.dock&&src.k!=='w'&&st.dock.length<4){sl.splice(si,1);st.dock.push(src);drag.last=null;render()}
+ if(el.closest('.dock')&&!t&&sl!==st.dock&&src.k!=='w'&&st.dock.length<5){sl.splice(si,1);st.dock.push(src);drag.last=null;render()}
 }
 function clearFt(){drag.ftc=null;if(drag.ftT){clearTimeout(drag.ftT);drag.ftT=null}if(drag.ft){drag.ft=null;scr.querySelectorAll('.ft').forEach(x=>x.classList.remove('ft'))}}
 function endDrag(){
@@ -855,7 +920,7 @@ if(APK){
  window.onResume=()=>{if(!st)return;battery();loadCal();if(Date.now()-wxAt>30*60e3)loadWx();if(!drag&&!edit)render()};
  let booted=false;
  window.onAppsReady=()=>{loadApps();if(!Object.keys(APPS).length)return;
-  if(!booted){booted=true;if(!st||!st.pages)st=defAPK();if(!st.anim)st.anim='1';if(!st.city){st.city='Karawang';st.lat=-6.3227;st.lon=107.3376}
+  if(!booted){booted=true;if(!st||!st.pages){st=defAPK();const pk=presetKey();if(pk){const b=buildPreset(pk);if(b){st.pages=b.pages;st.dock=b.dock;st.newApps='lib'}}}if(!st.anim)st.anim='1';if(!st.city){st.city='Karawang';st.lat=-6.3227;st.lon=107.3376}
    startI18n();reconcile();battery();loadCal();applyTheme();dev.classList.remove('cover','inner');dev.classList.add(Math.min(innerWidth,innerHeight)>520?'inner':'cover');fit();render();goPage(1,false);save();
    if(Date.now()-wxAt>30*60e3)loadWx();setTimeout(()=>window.askHome&&askHome(),700)}
   else{reconcile();if(!drag)render();save()}};

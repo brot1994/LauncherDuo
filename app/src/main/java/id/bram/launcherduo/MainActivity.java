@@ -612,6 +612,11 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
 
         @JavascriptInterface
+        public String model() {
+            return Build.MODEL == null ? "" : Build.MODEL;
+        }
+
+        @JavascriptInterface
         public String lang() {
             return Locale.getDefault().toLanguageTag();
         }

@@ -6,8 +6,8 @@ android {
         applicationId 'id.bram.launcherduo'
         minSdk 30
         targetSdk 34
-        versionCode 16
-        versionName '1.8.1'
+        versionCode 17
+        versionName '1.9'
     }
     signingConfigs {
         tetap {
