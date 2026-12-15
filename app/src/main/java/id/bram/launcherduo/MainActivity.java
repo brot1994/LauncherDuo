@@ -3,6 +3,7 @@ package id.bram.launcherduo;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.app.role.RoleManager;
 import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetManager;
@@ -91,7 +92,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final Object loadLock = new Object();
     private ValueCallback<Uri[]> fileCallback;
     private static final int PICK_IMAGE = 77;
-    private static final int REQ_BIND = 78, REQ_CONF = 79, PERM_CAL = 5, PERM_CON = 6, HOST_ID = 1024;
+    private static final int REQ_BIND = 78, REQ_CONF = 79, REQ_HOME = 80, PERM_CAL = 5, PERM_CON = 6, HOST_ID = 1024;
     private FrameLayout root;
     private AppWidgetManager awm;
     private Host host;
@@ -585,6 +586,32 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
 
         @JavascriptInterface
+        public boolean isDefaultHome() {
+            try {
+                RoleManager rm = getSystemService(RoleManager.class);
+                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) return rm.isRoleHeld(RoleManager.ROLE_HOME);
+            } catch (Exception ignored) {
+            }
+            ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+            return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
+        }
+
+        @JavascriptInterface
+        public void requestHome() {
+            ui.post(() -> {
+                try {
+                    RoleManager rm = getSystemService(RoleManager.class);
+                    if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+                        startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), REQ_HOME);
+                        return;
+                    }
+                } catch (Exception ignored) {
+                }
+                startSafe(new Intent(Settings.ACTION_HOME_SETTINGS));
+            });
+        }
+
+        @JavascriptInterface
         public String lang() {
             return Locale.getDefault().toLanguageTag();
         }
@@ -782,6 +809,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_HOME) {
+            if (resultCode != RESULT_OK) startSafe(new Intent(Settings.ACTION_HOME_SETTINGS));
+            js("window.onHomeResult&&onHomeResult()");
+            return;
+        }
         if (requestCode == REQ_BIND) {
             if (resultCode == RESULT_OK && pendingWidget != -1) configureWidget(pendingWidget);
             else if (pendingWidget != -1) {
