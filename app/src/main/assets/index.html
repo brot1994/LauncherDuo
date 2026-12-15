@@ -841,6 +841,7 @@ if(APK){
  window.setInsets=(t,b)=>{dev.style.setProperty('--it',t+'px');dev.style.setProperty('--ib',b+'px')};
  try{const i=JSON.parse(Android.insets());setInsets(i.t,i.b)}catch(e){}
  try{NIGHT=!!Android.isNight()}catch(e){}
+ if(st)applyTheme();else dev.classList.toggle('dark',NIGHT);
  window.setNight=v=>{NIGHT=!!v;applyTheme()};
  window.onBack=()=>{closeAll()};
  let asked=false;
