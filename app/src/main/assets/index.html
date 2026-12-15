@@ -68,7 +68,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .dark .wall.wp-terang{background:var(--wp-terang-d)}
 .ui{position:absolute;left:50%;top:50%;width:var(--uw);height:var(--uh);margin:calc(var(--uh)/-2) 0 0 calc(var(--uw)/-2);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"sb sb" "pg dk" "pl pl";color:var(--lab);filter:blur(var(--ub,0px));opacity:var(--uo,1);transform:translateX(var(--ux,0)) scale(var(--us,1))}
 .moving .ui{pointer-events:none}
-.veil{position:absolute;inset:0;z-index:41;pointer-events:none;opacity:var(--vo,0);background:rgba(255,255,255,.05);backdrop-filter:blur(var(--vb,0px)) saturate(1.15);-webkit-backdrop-filter:blur(var(--vb,0px)) saturate(1.15);-webkit-mask-image:linear-gradient(var(--vd,90deg),#000 calc(var(--ve,50%) - 16%),transparent calc(var(--ve,50%) + 16%));mask-image:linear-gradient(var(--vd,90deg),#000 calc(var(--ve,50%) - 16%),transparent calc(var(--ve,50%) + 16%))}
+.veil{position:absolute;inset:0;z-index:41;pointer-events:none;opacity:var(--vo,0);background:var(--vc,rgba(255,255,255,.05));backdrop-filter:blur(var(--vb,0px)) saturate(1.15);-webkit-backdrop-filter:blur(var(--vb,0px)) saturate(1.15);-webkit-mask-image:linear-gradient(var(--vd,90deg),#000 calc(var(--ve,50%) - 16%),transparent calc(var(--ve,50%) + 16%));mask-image:linear-gradient(var(--vd,90deg),#000 calc(var(--ve,50%) - 16%),transparent calc(var(--ve,50%) + 16%))}
 .crease{position:absolute;inset:0 35%;z-index:42;pointer-events:none;opacity:var(--co,0);background:linear-gradient(90deg,transparent,rgba(0,0,0,.45) 50%,transparent)}
 .inner .scr::after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:linear-gradient(transparent,rgba(255,255,255,.07),transparent);pointer-events:none;z-index:40}
 </style>
@@ -866,13 +866,13 @@ function applyAngle(a){
  $('hg').value=Math.round(a);$('hgv').textContent=Math.round(a)+'°'+(a<1?' tertutup':a>179?' terbuka':'');
  showMode(t>=.5?'inner':'cover');
  const idle=t===0||t===1;dev.classList.toggle('moving',!idle);
- if(full||idle){for(const k of ['--W','--H','--r','--ub','--uo','--us','--ux','--wx','--wxn','--wb','--wo','--vo','--vb','--ve','--vd','--co'])P.removeProperty(k);if(!full)place();return}
+ if(full||idle){for(const k of ['--W','--H','--r','--ub','--uo','--us','--ux','--wx','--wxn','--wb','--wo','--vo','--vb','--ve','--vd','--vc','--co'])P.removeProperty(k);if(!full)place();return}
  if(st.anim==='0'){const m=dimOf()[t>=.5?'inner':'cover'];P.setProperty('--W',m[0]+'px');P.setProperty('--H',m[1]+'px');P.setProperty('--r',m[2]+'px');place();return}
  {const d=dimOf();P.setProperty('--W',lerp(d.cover[0],d.inner[0],T)+'px');P.setProperty('--H',lerp(d.cover[1],d.inner[1],T)+'px');P.setProperty('--r',lerp(d.cover[2],d.inner[2],T)+'px')}
  const k=t<.5?t/.5:(1-t)/.5,wave=Math.sin(Math.PI*t);
  if(t>=.5){for(const x of ['--ub','--uo','--us','--ux','--wb','--wo','--co'])P.removeProperty(x);P.setProperty('--wx',((1-T)*20).toFixed(2)+'%');P.setProperty('--wxn',(1-T).toFixed(3));
-  P.setProperty('--vo',Math.min(1,k*5).toFixed(3));P.setProperty('--vb',(30*Math.sqrt(k)).toFixed(1)+'px');P.setProperty('--ve',(6+k*66).toFixed(1)+'%');P.setProperty('--vd','90deg');place();return}
- P.removeProperty('--ve');P.removeProperty('--vd');
+  veilK(P,k,'90deg');place();return}
+ P.removeProperty('--ve');P.removeProperty('--vd');P.removeProperty('--vc');
  P.setProperty('--ub',(k*22).toFixed(1)+'px');P.setProperty('--uo',(1-k).toFixed(3));
  P.setProperty('--us',(t<.5?1+.07*k:1-.05*k).toFixed(3));P.setProperty('--ux',t<.5?(-k*3)+'%':(k*14)+'%');
  P.setProperty('--wx',((1-T)*20).toFixed(2)+'%');P.setProperty('--wxn',(1-T).toFixed(3));P.setProperty('--wb',(wave*16).toFixed(1)+'px');P.setProperty('--wo',(1-wave*.35).toFixed(3));
@@ -897,10 +897,12 @@ function fit(){
  dev.style.setProperty('--s',S);wrap.style.width=W*S+'px';wrap.style.height=H*S+'px';place();
 }
 let fxStart=0,fxDir=1,fxRaf=0,hk=0,hAt=0;
-function setFx(k){rw();const P=dev.style,keys=['--vo','--vb','--ve','--vd'];
+function veilK(P,k,dir){P.setProperty('--vo',Math.min(1,k*5).toFixed(3));P.setProperty('--vb',(34*Math.sqrt(k)).toFixed(1)+'px');
+ P.setProperty('--ve',(8+50*Math.min(1,k/.35)).toFixed(1)+'%');P.setProperty('--vd',dir);
+ P.setProperty('--vc',k>.75?`rgba(20,20,24,${((k-.75)*2.4).toFixed(3)})`:`rgba(255,255,255,${(.3*Math.min(1,k*3)).toFixed(3)})`)}
+function setFx(k){rw();const P=dev.style,keys=['--vo','--vb','--ve','--vd','--vc'];
  if(k<=.002||st.anim==='0'){keys.forEach(x=>P.removeProperty(x));return}
- P.setProperty('--vo',Math.min(1,k*5).toFixed(3));P.setProperty('--vb',(30*Math.sqrt(k)).toFixed(1)+'px');
- P.setProperty('--ve',(6+k*66).toFixed(1)+'%');P.setProperty('--vd',fxDir>0?'90deg':'270deg')}
+ veilK(P,k,fxDir>0?'90deg':'270deg')}
 function fxLoop(){fxRaf=0;const now=performance.now();
  const SPD={cepat:[80,650],normal:[220,1100],lambat:[320,1700]}[st.spd||'normal'],el=now-fxStart;
  const tk=fxStart?(el<SPD[0]?1:Math.max(0,1-(el-SPD[0])/SPD[1])):0;if(!tk)fxStart=0;
