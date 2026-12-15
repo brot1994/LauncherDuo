@@ -92,7 +92,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final Object loadLock = new Object();
     private ValueCallback<Uri[]> fileCallback;
     private static final int PICK_IMAGE = 77;
-    private static final int REQ_BIND = 78, REQ_CONF = 79, REQ_HOME = 80, PERM_CAL = 5, PERM_CON = 6, HOST_ID = 1024;
+    private static final int REQ_BIND = 78, REQ_CONF = 79, REQ_HOME = 80, PERM_CAL = 5, PERM_CON = 6, PERM_LOC = 7, HOST_ID = 1024;
     private FrameLayout root;
     private AppWidgetManager awm;
     private Host host;
@@ -330,6 +330,36 @@ public class MainActivity extends Activity implements SensorEventListener {
         } catch (Exception e) {
             toast(tr("Tidak bisa dibuka di HP ini", "Cannot be opened on this phone"));
         }
+    }
+
+    void sendLoc(android.location.Location l) {
+        if (l == null) {
+            js("window.onLoc&&onLoc({})");
+            return;
+        }
+        final double la = l.getLatitude(), lo = l.getLongitude();
+        new Thread(() -> {
+            String name = "";
+            try {
+                if (android.location.Geocoder.isPresent()) {
+                    java.util.List<android.location.Address> as = new android.location.Geocoder(this, Locale.getDefault()).getFromLocation(la, lo, 1);
+                    if (as != null && !as.isEmpty()) {
+                        android.location.Address a = as.get(0);
+                        name = a.getSubLocality() != null ? a.getSubLocality() : a.getLocality() != null ? a.getLocality() : a.getSubAdminArea() != null ? a.getSubAdminArea() : "";
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            JSONObject o = new JSONObject();
+            try {
+                o.put("lat", la);
+                o.put("lon", lo);
+                o.put("name", name);
+            } catch (Exception ignored) {
+            }
+            final String js = o.toString();
+            ui.post(() -> js("window.onLoc&&onLoc(" + js + ")"));
+        }).start();
     }
 
     void pushBadges(String json) {
@@ -612,6 +642,50 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
 
         @JavascriptInterface
+        public void locate() {
+            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                ui.post(() -> js("window.onLoc&&onLoc({perm:false})"));
+                return;
+            }
+            ui.post(() -> {
+                try {
+                    android.location.LocationManager lm = (android.location.LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                    android.location.Location best = null;
+                    for (String pr : lm.getProviders(true)) {
+                        try {
+                            android.location.Location l = lm.getLastKnownLocation(pr);
+                            if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                        } catch (SecurityException ignored) {
+                        }
+                    }
+                    if (best != null && System.currentTimeMillis() - best.getTime() < 30 * 60 * 1000L) {
+                        sendLoc(best);
+                        return;
+                    }
+                    final android.location.Location fb = best;
+                    String pr = lm.isProviderEnabled("fused") ? "fused" : lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) ? android.location.LocationManager.NETWORK_PROVIDER : null;
+                    if (pr == null) {
+                        sendLoc(fb);
+                        return;
+                    }
+                    final boolean[] done = {false};
+                    lm.getCurrentLocation(pr, null, getMainExecutor(), l -> {
+                        if (done[0]) return;
+                        done[0] = true;
+                        sendLoc(l != null ? l : fb);
+                    });
+                    ui.postDelayed(() -> {
+                        if (done[0]) return;
+                        done[0] = true;
+                        sendLoc(fb);
+                    }, 15000);
+                } catch (Exception e) {
+                    js("window.onLoc&&onLoc({})");
+                }
+            });
+        }
+
+        @JavascriptInterface
         public String model() {
             return Build.MODEL == null ? "" : Build.MODEL;
         }
@@ -706,6 +780,10 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface
         public void requestPerm(String k) {
             ui.post(() -> {
+                if ("lok".equals(k)) {
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, PERM_LOC);
+                    return;
+                }
                 boolean cal = "cal".equals(k);
                 requestPermissions(new String[]{cal ? Manifest.permission.READ_CALENDAR : Manifest.permission.READ_CONTACTS}, cal ? PERM_CAL : PERM_CON);
             });
@@ -847,7 +925,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-        String k = requestCode == PERM_CAL ? "cal" : "kontak";
+        String k = requestCode == PERM_CAL ? "cal" : requestCode == PERM_LOC ? "lok" : "kontak";
         if (!ok && permissions.length > 0 && !shouldShowRequestPermissionRationale(permissions[0])) {
             toast(tr("Izinkan lewat Info Aplikasi > Izin", "Allow it in App info > Permissions"));
             startSafe(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
