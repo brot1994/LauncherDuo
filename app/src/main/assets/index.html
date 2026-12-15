@@ -793,11 +793,17 @@ function setFx(k){rw();const P=dev.style,keys=['--ub','--uo','--ux','--us','--wb
 function fxLoop(){fxRaf=0;const now=performance.now();
  const SPD={cepat:[80,650],normal:[220,1100],lambat:[320,1700]}[st.spd||'normal'],el=now-fxStart;
  const tk=fxStart?(el<SPD[0]?1:Math.max(0,1-(el-SPD[0])/SPD[1])):0;if(!tk)fxStart=0;
- const idle=now-hAt,hd=hk*Math.max(0,Math.min(1,1-(idle-350)/350));
+ const idle=now-hAt,hd=hk*Math.max(0,Math.min(1,1-(idle-1200)/500));
  setFx(Math.max(tk*tk*(3-2*tk),hd));if(tk>0||hd>0)fxRaf=requestAnimationFrame(fxLoop)}
 function kick(){rw();if(!fxRaf)fxRaf=requestAnimationFrame(fxLoop)}
-function playFull(m){showMode(m);fxDir=m==='inner'?1:-1;if(st.anim==='0')return;fxStart=performance.now();kick()}
-window.onHinge=a=>{if(!full||!st)return;hk=isIn()?Math.max(0,Math.min(1,(150-a)/90)):Math.max(0,Math.min(1,(a-8)/50));fxDir=isIn()?1:-1;hAt=performance.now();kick()};
+let lastA=null,a0=null;
+function playFull(m){showMode(m);fxDir=m==='inner'?1:-1;if(st.anim==='0')return;
+ if(m==='inner'&&lastA!=null&&performance.now()-hAt<600){a0=Math.min(lastA,150);window.onHinge(lastA);return}
+ fxStart=performance.now();kick()}
+window.onHinge=a=>{if(!full||!st)return;lastA=a;
+ if(isIn()){if(a>=172)a0=null;const base=a0==null?60:a0;hk=Math.max(0,Math.min(1,(172-a)/Math.max(20,172-base)))}
+ else hk=Math.max(0,Math.min(1,(a-6)/45));
+ if(hk>0)fxStart=0;fxDir=isIn()?1:-1;hAt=performance.now();kick()};
 const ro=new ResizeObserver(()=>{if(!st)return;const c=cur();fit();if(!dev.classList.contains('moving'))goPage(c,false)});ro.observe(stage);
 D.querySelectorAll('#segM button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
 D.querySelectorAll('#segT button').forEach(b=>b.addEventListener('click',()=>{st.theme=b.dataset.t;applyTheme();save()}));
