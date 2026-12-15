@@ -641,6 +641,42 @@ public class MainActivity extends Activity implements SensorEventListener {
             });
         }
 
+        java.io.File wpFile(String id) {
+            java.io.File d = new java.io.File(getFilesDir(), "wp");
+            d.mkdirs();
+            return new java.io.File(d, id.replaceAll("[^A-Za-z0-9_-]", "") + ".jpg");
+        }
+
+        @JavascriptInterface
+        public String wpSave(String id, String b64) {
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(wpFile(id))) {
+                o.write(android.util.Base64.decode(b64, android.util.Base64.DEFAULT));
+                return "ok";
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String wpGet(String id) {
+            try {
+                java.io.File f = wpFile(id);
+                if (!f.exists()) return "";
+                byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+                return "data:image/jpeg;base64," + android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void wpDel(String id) {
+            try {
+                wpFile(id).delete();
+            } catch (Exception ignored) {
+            }
+        }
+
         @JavascriptInterface
         public void locate() {
             if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
