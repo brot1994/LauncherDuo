@@ -626,14 +626,15 @@ $('pill').addEventListener('click',()=>{if(!edit)openSpot()});
 const fov=$('fov');let fopen=null;
 function openFolder(u,cat){
  let name,ids;if(cat){name=CATS[cat];ids=catIds(cat)}else{const [l,i]=find(u);const f=l[i];name=f.name;ids=f.apps}
- fopen={u,cat};const ed=edit&&!cat;
+ fopen={u,cat,t:performance.now()};fDown=0;const ed=edit&&!cat;
  fov.classList.toggle('edit',ed);
  fov.innerHTML=`<div class="ft">${ed?`<input id="fname" value="${esc(name)}" aria-label="Nama folder">`:`<h3>${esc(name)}</h3>`}</div><div class="fp">${ids.map(id=>`<div class="it ap" data-a="${id}">${icon(id)}${bHTML(bcount(id))}<span>${esc(APPS[id].n)}</span>${ed?'<b class="x">−</b>':''}</div>`).join('')}${cat?'':`<div class="it ad" data-add="1"><div class="ic">+</div><span>Tambah</span></div>`}</div>`;
  requestAnimationFrame(()=>fov.classList.add('on'));
 }
 function closeFolder(){if(!fopen)return;const n=$('fname');if(n&&fopen.u){const [l,i]=find(fopen.u);if(l&&n.value.trim())l[i].name=n.value.trim().slice(0,30)}fov.classList.remove('on');fopen=null;render();save()}
 let fpress=null;
-fov.addEventListener('pointerdown',e=>{const it=e.target.closest('.fp .it');if(it&&fopen&&fopen.cat&&it.dataset.a){libLP(e,it);return}if(!it||it.dataset.add||e.target.closest('.x')||!fopen||!fopen.u)return;
+let fDown=0;
+fov.addEventListener('pointerdown',e=>{fDown=fov.classList.contains('on')&&performance.now()-(fopen&&fopen.t||0)>120?performance.now():0;const it=e.target.closest('.fp .it');if(it&&fopen&&fopen.cat&&it.dataset.a){libLP(e,it);return}if(!it||it.dataset.add||e.target.closest('.x')||!fopen||!fopen.u)return;
  fpress={x:e.clientX,y:e.clientY,id:it.dataset.a,lp:false,t:setTimeout(()=>{if(fpress){fpress.lp=true;if(APK)Android.haptic();it.style.transform='scale(1.12)'}},420)}});
 fov.addEventListener('pointermove',e=>{if(!fpress||drag)return;const d=Math.hypot(e.clientX-fpress.x,e.clientY-fpress.y);
  if(d>10&&!fpress.lp&&!edit){clearTimeout(fpress.t);fpress=null;return}
@@ -647,6 +648,7 @@ function pullOut(id,e){
  press={it:el,x:e.clientX,y:e.clientY,moved:true,lp:true};startDrag(e);
  const r=rel(el.getBoundingClientRect()),p=rel({left:e.clientX,top:e.clientY,width:0,height:0});drag.ox=r.w/2;drag.oy=r.h/3;moveDrag(e)}
 fov.addEventListener('click',e=>{
+ if(!fDown||performance.now()-fDown>1500){fDown=0;return}fDown=0;
  if(lpL&&lpL.fired){lpL=null;return}
  {const ad=e.target.closest('[data-add]');if(ad&&fopen&&fopen.u){openPicker(fopen.u);return}}
  if(fpress&&fpress.skip){fpress=null;e.target.closest('.it')&&(e.target.closest('.it').style.transform='');return}
@@ -794,14 +796,14 @@ scr.addEventListener('pointerdown',e=>{
  const it=e.target.closest('.it');
  press={sl0:pagesEl.scrollLeft,tgt:e.target,hm:!!e.target.closest('.hm'),x:e.clientX,y:e.clientY,it,moved:false,lp:false,x2:!!e.target.closest('.x'),mouse:e.pointerType==='mouse'};
  if(press.x2)return;
- press.t1=setTimeout(()=>{if(!press)return;press.lp=true;if(APK)Android.haptic();if(edit)return;if(it)showCtx(it);else enterEdit()},450);
+ press.t0=performance.now();press.t1=setTimeout(()=>{if(!press)return;press.lp=true;if(APK)Android.haptic();if(edit)return;if(it)showCtx(it);else enterEdit()},520);
  press.t2=setTimeout(()=>{if(press&&!edit&&!press.moved){closeCtx();enterEdit()}},1300);
 });
 const clr=()=>{if(press){clearTimeout(press.t1);clearTimeout(press.t2)}};
 scr.addEventListener('pointermove',e=>{
  if(drag){moveDrag(e);return}
  if(!press)return;const dx=e.clientX-press.x,dy=e.clientY-press.y,dist=Math.hypot(dx,dy);
- if(!press.moved&&dist>8){press.moved=true;clr();
+ if(!press.moved&&dist>(edit||press.mouse?8:16)){press.moved=true;clr();
   if(edit&&press.it&&!press.x2){startDrag(e);return}
   if(press.lp&&ctx.classList.contains('on')&&press.it){closeCtx();enterEdit();press.it=scr.querySelector(`[data-u="${press.it.dataset.u}"]`);if(press.it)startDrag(e);return}}
  if(press.moved&&!edit&&!press.spot&&!press.pan&&dy>50&&Math.abs(dx)<dy*.7&&press.hm){press.spot=true;openSpot()}
@@ -824,7 +826,8 @@ scr.addEventListener('pointerup',e=>{
   if(it.k==='f')openFolder(it.u);else if(!edit){if(it.k==='a')openApp(it.id,p.it.querySelector('.ic'));else{const sa=p.tgt&&p.tgt.closest('[data-a]');if(sa)openApp(sa.dataset.a,sa.querySelector('.ic')||sa);else wTap(it.t,p.it.querySelector('.w'))}}}
  else if(edit)exitEdit();
 });
-scr.addEventListener('pointercancel',()=>{clr();if(drag)endDrag();if(press&&press.pan){press0=press;endPan(0)}press=null});
+scr.addEventListener('pointercancel',e=>{clr();if(drag)endDrag();if(press&&press.pan){press0=press;endPan(0)}
+ const p=press;press=null;if(p&&p.it&&!p.moved&&!p.lp&&!p.x2&&!edit&&performance.now()-p.t0<500){const [l,i]=find(p.it.dataset.u);const it=l&&l[i];if(it&&it.k==='f')openFolder(it.u);else if(it&&it.k==='a')openApp(it.id,p.it.querySelector('.ic'))}});
 pagesEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.lib [data-a]');if(b)libLP(e,b)});
 pagesEl.addEventListener('pointermove',lpMove);pagesEl.addEventListener('pointerup',lpUp);pagesEl.addEventListener('pointercancel',lpUp);
 fov.addEventListener('pointermove',lpMove);fov.addEventListener('pointerup',lpUp);
