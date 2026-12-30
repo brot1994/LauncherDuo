@@ -99,6 +99,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .inner .lib{flex:0 0 100%}
 .inner .hm{--cols:4;--ch:84px;--ic:54px;--px:26px}
 .inner .today{grid-template-columns:minmax(0,1fr);padding-inline:30px}.inner .today .w{height:150px}
+.hm{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:18px!important;overscroll-behavior:contain}.hm::-webkit-scrollbar{display:none}
 .hm{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--chd,var(--ch));grid-auto-flow:row dense;align-content:start;padding:12px var(--px) 0}
 .it{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;padding-top:4px}
 .it>span{font-size:11px;font-weight:500;line-height:1.15;max-width:calc(var(--ic) + 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lab)}
@@ -794,7 +795,8 @@ scr.addEventListener('contextmenu',e=>e.preventDefault());
 scr.addEventListener('pointerdown',e=>{
  if(!e.target.closest('.pages,.dock')||e.target.closest('.today,.lib'))return;
  const it=e.target.closest('.it');
- press={sl0:pagesEl.scrollLeft,tgt:e.target,hm:!!e.target.closest('.hm'),x:e.clientX,y:e.clientY,it,moved:false,lp:false,x2:!!e.target.closest('.x'),mouse:e.pointerType==='mouse'};
+ const pgH=e.target.closest('.pg.hm');if(vGlide){cancelAnimationFrame(vGlide);vGlide=0}
+ press={pgH,st0:pgH?pgH.scrollTop:0,ly:e.clientY,lt:performance.now(),vv:0,sl0:pagesEl.scrollLeft,tgt:e.target,hm:!!e.target.closest('.hm'),x:e.clientX,y:e.clientY,it,moved:false,lp:false,x2:!!e.target.closest('.x'),mouse:e.pointerType==='mouse'};
  if(press.x2)return;
  press.t0=performance.now();press.t1=setTimeout(()=>{if(!press)return;press.lp=true;if(APK)Android.haptic();if(edit)return;if(it)showCtx(it);else enterEdit()},520);
  press.t2=setTimeout(()=>{if(press&&!edit&&!press.moved){closeCtx();enterEdit()}},1300);
@@ -806,18 +808,21 @@ scr.addEventListener('pointermove',e=>{
  if(!press.moved&&dist>(edit||press.mouse?8:16)){press.moved=true;clr();
   if(edit&&press.it&&!press.x2){startDrag(e);return}
   if(press.lp&&ctx.classList.contains('on')&&press.it){closeCtx();enterEdit();press.it=scr.querySelector(`[data-u="${press.it.dataset.u}"]`);if(press.it)startDrag(e);return}}
- if(press.moved&&!edit&&!press.spot&&!press.pan&&dy>50&&Math.abs(dx)<dy*.7&&press.hm){press.spot=true;openSpot()}
- if(press.moved&&!edit&&!press.spot&&press.it&&!press.mouse&&(press.pan||Math.abs(dx)>Math.abs(dy))){
+ if(press.moved&&!edit&&!press.spot&&!press.pan&&press.pgH&&press.pgH.scrollHeight>press.pgH.clientHeight+2&&(press.vs||(Math.abs(dy)>Math.abs(dx)&&!(dy>0&&press.pgH.scrollTop<=0)))){
+  press.vs=true;press.pgH.scrollTop=press.st0-dy;const t=performance.now();if(t>press.lt){press.vv=.7*press.vv+.3*((e.clientY-press.ly)/(t-press.lt));press.ly=e.clientY;press.lt=t}return}
+ if(press.moved&&!edit&&!press.spot&&!press.pan&&!press.vs&&dy>50&&Math.abs(dx)<dy*.7&&press.hm){press.spot=true;openSpot()}
+ if(press.moved&&!edit&&!press.spot&&!press.vs&&press.it&&!press.mouse&&(press.pan||Math.abs(dx)>Math.abs(dy))){
   if(!press.pan){press.pan=true;pagesEl.style.scrollSnapType='none'}
   pagesEl.scrollLeft=press.sl0-dx}
 });
 function endPan(dx){const cw=pagesEl.clientWidth,base=Math.round(press0.sl0/cw),d=dx<-50?1:dx>50?-1:0,mx=Math.round((pagesEl.scrollWidth-cw)/cw);
  if(base+d>mx){pagesEl.style.scrollSnapType='';wrapTo(0,1);return}if(base+d<0){pagesEl.style.scrollSnapType='';wrapTo(mx*cw,-1);return}
  pagesEl.scrollTo({left:Math.max(0,base+d)*cw,behavior:'smooth'});setTimeout(()=>{pagesEl.style.scrollSnapType=''},420)}
-let press0=null;
+let press0=null,vGlide=0;
 scr.addEventListener('pointerup',e=>{
  clr();if(drag){endDrag();press=null;return}
  if(!press)return;const p=press;press=null;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(p.vs){let v=-p.vv*16;const el=p.pgH;if(performance.now()-p.lt>80)v=0;const step=()=>{if(Math.abs(v)<.4){vGlide=0;return}el.scrollTop+=v;v*=.94;vGlide=requestAnimationFrame(step)};vGlide=requestAnimationFrame(step);return}
  if(p.pan){press0=p;endPan(dx);return}
  if(p.mouse&&p.moved&&!p.spot&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){stepPage(dx<0?1:-1);return}
  if(p.moved||p.lp)return;
