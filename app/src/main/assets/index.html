@@ -167,6 +167,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .dock{grid-area:dk;align-self:start;width:calc(var(--ic) + 20px);margin:calc(var(--chd,var(--ch))*2 + 16px) 10px 0 0;border-radius:calc(var(--ic)*.5 + 10px);background:var(--glass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);display:flex;flex-direction:column;align-items:center;gap:calc(var(--ch) - var(--ic));padding:10px 0;min-height:calc(var(--ic) + 20px)}
 .inner .dock{margin-top:calc(var(--chd,var(--ch)) + 14px);margin-right:14px}
 .dock .it{padding:0;animation-name:jg}.dock .it>span{display:none}
+@media (orientation:landscape) and (max-height:600px){.dock{align-self:center;margin:6px 10px 6px 0!important;gap:8px;padding:8px 0;max-height:calc(100% - 12px);overflow-y:auto;scrollbar-width:none}.dock::-webkit-scrollbar{display:none}}
 .hi{position:absolute;left:50%;bottom:6px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;opacity:.9;z-index:45}
 .dark .hi{background:#fff}
 </style>
